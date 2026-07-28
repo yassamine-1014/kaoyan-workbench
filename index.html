@@ -893,6 +893,18 @@ ul{list-style:none;}
     </div>
 
     <div class="card">
+      <div class="card-title"><span class="emoji">📅</span>每日人名反应默写</div>
+      <p class="text-sm text-muted mb-8">每天一个经典人名反应，默写后点击查看答案</p>
+      <div id="dailyOrganicReaction"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="emoji">✅</span>今日任务打卡</div>
+      <div id="organicTaskList"></div>
+      <button class="btn btn-sm btn-primary btn-block mt-8" onclick="showSubjectTaskModal('organic')">+ 添加任务</button>
+    </div>
+
+    <div class="card">
       <div class="card-title"><span class="emoji">🧩</span>反应式背诵框架</div>
       <p class="text-sm text-muted mb-8">点击查看各类有机物反应框架</p>
       <div class="reaction-grid" id="organicReactions"></div>
@@ -925,6 +937,18 @@ ul{list-style:none;}
     <div class="subject-header">
       <h2>🔬 分析化学</h2>
       <p>四大滴定 · 色谱 · 光谱</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="emoji">📅</span>每日大题默写</div>
+      <p class="text-sm text-muted mb-8">每天一道分析化学大题，默写后点击查看答案</p>
+      <div id="dailyAnalyticQuestion"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="emoji">✅</span>今日任务打卡</div>
+      <div id="analyticTaskList"></div>
+      <button class="btn btn-sm btn-primary btn-block mt-8" onclick="showSubjectTaskModal('analytic')">+ 添加任务</button>
     </div>
 
     <div class="card">
@@ -964,6 +988,18 @@ ul{list-style:none;}
     <div class="subject-header">
       <h2>🧬 生物化学</h2>
       <p>静态生化 · 动态生化 · 分子生物学</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="emoji">📅</span>每日大题默写</div>
+      <p class="text-sm text-muted mb-8">每天一道生物化学大题，默写后点击查看答案</p>
+      <div id="dailyBiochemQuestion"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="emoji">✅</span>今日任务打卡</div>
+      <div id="biochemTaskList"></div>
+      <button class="btn btn-sm btn-primary btn-block mt-8" onclick="showSubjectTaskModal('biochem')">+ 添加任务</button>
     </div>
 
     <div class="card">
@@ -2030,6 +2066,8 @@ function renderOrganic(){
   document.getElementById('organicMechanisms').innerHTML=mh;
   renderNotes('organic-synthesis','organicSynthesis');
   renderFiles('organic','orgFileList');
+  renderDailyOrganicReaction();
+  renderSubjectTasks('organic','organicTaskList');
 }
 
 function showReactionDetail(name){
@@ -2086,6 +2124,8 @@ function renderAnalytic(){
   mk(analyticChromato,'analyticChromato');
   renderNotes('analytic-exp','analyticExp');
   renderFiles('analytic','anaFileList');
+  renderDailyAnalyticQ();
+  renderSubjectTasks('analytic','analyticTaskList');
 }
 
 function showAnalyticDetail(name){
@@ -2128,6 +2168,8 @@ function renderBiochem(){
   mk(biochemDynamic,'biochemDynamic');
   mk(biochemMol,'biochemMol');
   renderFiles('biochem','bioFileList');
+  renderDailyBiochemQ();
+  renderSubjectTasks('biochem','biochemTaskList');
 }
 
 function showBiochemDetail(name){
@@ -2159,6 +2201,295 @@ function showBiochemDetail(name){
   showModal(html);
 }
 function saveBiochemNote(name){var notes=DB.get('notes',{});notes['biochem-'+name]=document.getElementById('bioNote').value;DB.set('notes',notes);closeModal();}
+
+// ============ 每日默写题目库 ============
+var organicNamedReactions=[
+  {name:'傅克烷基化反应',q:'写出苯与溴乙烷在无水AlCl₃催化下的反应方程式，说明机理类型。',a:'C₆H₆ + C₂H₅Br →(AlCl₃) C₆H₅C₂H₅ + HBr\n机理：亲电取代反应。AlCl₃与溴乙烷生成碳正离子C₂H₅⁺，进攻苯环形成σ-络合物，脱去H⁺恢复芳香性。'},
+  {name:'格氏反应',q:'写出甲醛与溴化甲基镁反应制备乙醇的过程，说明产物类型。',a:'HCHO + CH₃MgBr →(无水乙醚) CH₃CH₂OMgBr →(H₃O⁺) CH₃CH₂OH\n格氏试剂与甲醛反应得到伯醇，碳链增加一个碳。'},
+  {name:'坎尼扎罗反应',q:'写出苯甲醛在浓NaOH条件下的反应，说明产物。',a:'2 C₆H₅CHO →(浓NaOH) C₆H₅CH₂OH + C₆H₅COO⁻Na⁺\n无α-H的醛在浓碱下发生歧化反应，一分子被氧化为羧酸，一分子被还原为醇。'},
+  {name:'酯化反应(费歇尔酯化)',q:'写出乙酸与乙醇在浓硫酸催化下的反应方程式，说明机理。',a:'CH₃COOH + C₂H₅OH →(H₂SO₄) CH₃COOC₂H₅ + H₂O\n机理：加成-消除机理。羧酸的羰基氧被质子化，醇作为亲核试剂进攻羰基碳，形成四面体中间体，后脱水生成酯。'},
+  {name:'狄尔斯-阿尔德反应',q:'写出1,3-丁二烯与乙烯在加热条件下的反应，说明反应类型和产物构型。',a:'CH₂=CH-CH=CH₂ + CH₂=CH₂ →(Δ) 环己烯\n[4+2]环加成反应，生成六元环。顺式加成，保留双键构型，是协同反应。'},
+  {name:'霍夫曼消除',q:'写出氢氧化三甲基乙基铵加热分解的反应，说明消除取向。',a:'[CH₃CH₂N(CH₃)₃]⁺OH⁻ →(Δ) CH₂=CH₂ + N(CH₃)₃ + H₂O\n季铵碱加热消除生成烯烃和叔胺。霍夫曼规则：优先消除含氢较多的β-碳上的氢，生成双键上取代基较少的烯烃。'},
+  {name:'克莱森缩合',q:'写出两分子乙酸乙酯在乙醇钠催化下的反应，说明产物。',a:'2 CH₃COOC₂H₅ →(C₂H₅ONa) CH₃COCH₂COOC₂H₅ + C₂H₅OH\n生成乙酰乙酸乙酯（β-酮酯）。一分子酯的α-H被碱夺去形成碳负离子，进攻另一分子酯的羰基碳。'},
+  {name:'威廉森醚合成法',q:'写出乙醇钠与溴乙烷反应制备乙醚的方程式，说明机理。',a:'C₂H₅ONa + C₂H₅Br → C₂H₅OC₂H₅ + NaBr\nSN2机理。醇钠作为亲核试剂进攻卤代烃的碳原子，生成醚。适用于伯卤代烃。'},
+  {name:'卤仿反应',q:'写出乙醛在NaOH和I₂条件下的反应，说明现象和用途。',a:'CH₃CHO + 3I₂ + 4NaOH → CHI₃↓ + HCOONa + 3NaI + 3H₂O\n生成黄色碘仿沉淀（CHI₃）。用于鉴别具有CH₃CO-结构或CH₃CH(OH)-结构的化合物。'},
+  {name:'贝耶尔-维利格氧化',q:'写出环己酮在过氧酸(如mCPBA)条件下的反应，说明产物。',a:'环己酮 + RCO₃H →(H⁺) ε-己内酯 + RCOOH\n酮在过氧酸作用下氧化为酯（内酯）。迁移基团：取代基多的碳优先迁移。'},
+  {name:'盖布瑞尔合成法',q:'写出用邻苯二甲酰亚胺钾与溴乙烷制备乙胺的反应过程。',a:'邻苯二甲酰亚胺钾 + C₂H₅Br → N-乙基邻苯二甲酰亚胺 →(H₂O/H⁺或N₂H₄) C₂H₅NH₂ + 邻苯二甲酸\n用于合成伯胺，避免生成仲胺、叔胺等副产物。'},
+  {name:'羟醛缩合',q:'写出两分子乙醛在稀碱条件下的反应，说明产物和反应类型。',a:'2 CH₃CHO →(稀NaOH) CH₃CH(OH)CH₂CHO →(Δ) CH₃CH=CHCHO + H₂O\n一分子醛的α-H被碱夺取形成碳负离子，进攻另一分子醛的羰基碳。先生成β-羟基醛，加热脱水生成α,β-不饱和醛。'},
+  {name:'瓦尔德en反转',q:'说明SN2反应中构型翻转的原因，以2-溴丁烷为例。',a:'SN2反应中，亲核试剂从离去基团背面进攻碳原子，过渡态为三角双锥构型，产物构型发生翻转。如(R)-2-溴丁烷→(S)-2-丁醇。'},
+  {name:'弗里德尔-克拉夫斯酰基化',q:'写出苯与乙酰氯在AlCl₃催化下的反应，与烷基化比较。',a:'C₆H₆ + CH₃COCl →(AlCl₃) C₆H₅COCH₃ + HCl\n与烷基化不同：酰基化不发生重排，产物为芳酮，需要等量以上的AlCl₃（与产物配位）。'},
+  {name:'普林斯反应',q:'写出烯烃与甲醛在酸性条件下的反应，说明产物。',a:'CH₂=CH₂ + HCHO →(H⁺) 1,3-二氧六环或4-戊烯-1-醇\n烯烃与甲醛在酸催化下发生Prins反应，生成1,3-二醇或不饱和醇。'},
+];
+
+var analyticQuestions=[
+  {q:'简述酸碱滴定中指示剂的选择原则，并说明强酸滴定强碱和弱酸滴定强碱时应分别选择什么指示剂。',a:'选择原则：指示剂的变色范围应全部或部分落在滴定突跃范围内。\n强酸滴定强碱：突跃范围大(pH 4.3~9.7)，可选酚酞(8.2~10.0)、甲基红(4.4~6.2)、甲基橙(3.1~4.4)。\n弱酸滴定强碱(如醋酸)：突跃范围小(pH 7.7~9.7)，只能选酚酞，不能选甲基橙或甲基红。'},
+  {q:'什么是EDTA配位滴定的酸效应？如何控制配位滴定的酸度？',a:'酸效应：溶液中H⁺浓度过大时，EDTA与H⁺结合形成EDTA酸，降低Y⁴⁻浓度，降低配合物稳定性。\n控制方法：1)加入缓冲溶液控制pH；2)根据金属离子选择合适的pH范围；3)必要时加入辅助配位剂或掩蔽剂。如滴定Ca²⁺、Mg²⁺需pH=10(氨性缓冲液)，滴定Bi³⁺需pH=1。'},
+  {q:'简述紫外可见分光光度法测定样品含量的方法及其原理。',a:'方法：标准曲线法、标准对照法、吸光系数法。\n原理：基于Lambert-Beer定律 A=εbc，即吸光度与溶液浓度成正比。\n标准曲线法：配制系列标准溶液，测定吸光度，绘制A-c曲线，由样品吸光度查得浓度。要求溶液浓度在线性范围内。'},
+  {q:'在氧化还原滴定中，高锰酸钾法和碘量法各有什么特点？写出相关反应方程式。',a:'高锰酸钾法：KMnO₄在酸性条件下为强氧化剂，自身可作指示剂。\nMnO₄⁻ + 8H⁺ + 5e → Mn²⁺ + 4H₂O\n碘量法：利用I₂的氧化性和I⁻的还原性，分直接碘量法和间接碘量法。\nI₂ + 2S₂O₃²⁻ → 2I⁻ + S₄O₆²⁻（间接碘量法滴定）'},
+  {q:'简述气相色谱的分离原理以及影响分离效果的因素。',a:'分离原理：利用各组分在固定相和流动相(载气)间分配系数的差异，在色谱柱中反复多次分配，实现分离。\n影响因素：1)载气种类和流速；2)柱温（降低柱温有利于分离但延长分析时间）；3)固定液性质和用量；4)柱长和柱内径；5)进样量和进样速度。'},
+  {q:'简述原子吸收分光光度法的基本原理及其定量分析方法。',a:'原理：基态原子蒸气对特征谱线(共振线)的吸收。光源发出待测元素的特征谱线，被原子化器产生的基态原子吸收，检测吸光度。\n定量方法：标准曲线法、标准加入法。吸光度与浓度成正比 A=kc。'},
+  {q:'简述络合滴定中金属指示剂的作用原理及应具备的条件。',a:'作用原理：金属指示剂In与金属离子M形成有色配合物MIn，滴定时EDTA夺取M，释放出In，颜色发生突变指示终点。\nMIn + Y → MY + In\n条件：1)MIn与In颜色差异明显；2)MIn稳定性适当(小于MY但不至于在终点前释放)；3)显色反应灵敏、迅速；4)选择性较好。'},
+  {q:'简述红外光谱定性分析的基本原理以及主要特征吸收区。',a:'原理：分子振动能级跃迁吸收红外光，不同化学键振动频率不同，产生特征吸收峰。\n主要特征区：\n1)官能团区(4000~1300cm⁻¹)：O-H(3600~3200)、N-H(3500~3300)、C=O(1850~1650)、C=C(1680~1600)\n2)指纹区(1300~400cm⁻¹)：可用于鉴定具体化合物'},
+];
+
+var biochemQuestions=[
+  {q:'简述糖酵解的过程、限速酶及其生理意义。',a:'过程：葡萄糖在细胞质中经10步反应分解为2分子丙酮酸，净生成2ATP和2NADH。\n反应：葡萄糖→G6P→F6P→F1,6BP→DHAP+G3P→1,3BPG→3PG→2PG→PEP→丙酮酸\n限速酶：己糖激酶、磷酸果糖激酶-1(PFK-1)、丙酮酸激酶\n生理意义：1)快速供能；2)为其他代谢提供前体；3)红细胞唯一供能途径；4)有氧/无氧均可进行。'},
+  {q:'简述三羧酸循环(TCA)的过程、关键酶及能量生成。',a:'过程：乙酰CoA+草酰乙酸→柠檬酸→异柠檬酸→α-酮戊二酸→琥珀酰CoA→琥珀酸→延胡索酸→苹果酸→草酰乙酸\n关键酶(限速酶)：柠檬酸合酶、异柠檬酸脱氢酶、α-酮戊二酸脱氢酶复合体\n能量生成：每轮生成3NADH+1FADH₂+1GTP(=ATP)，共相当于10ATP。\n意义：糖脂蛋白质最终氧化通路，是物质代谢枢纽。'},
+  {q:'简述脂肪酸β-氧化的过程及其与脂肪酸合成的区别。',a:'β-氧化过程：1)活化(脂酰CoA合成酶)；2)转运(肉碱穿梭)；3)脱氢(脂酰CoA脱氢酶)；4)加水；5)再脱氢；6)硫解。每次循环减少2个碳，生成1FADH₂+1NADH+1乙酰CoA。\n与合成区别：\n1)部位：氧化在线粒体，合成在胞浆；2)载体：氧化用CoA，合成用ACP；3)酶：氧化多酶复合体，合成脂肪酸合酶；4)辅酶：氧化用NAD⁺/FAD，合成用NADPH；5)方向：氧化从ω端→羧基，合成从羧基→ω端。'},
+  {q:'简述DNA半保留复制的实验证据及复制的基本过程。',a:'实验证据：Meselson-Stahl实验。大肠杆菌在¹⁵N培养基中培养后转¹⁴N，经密度梯度离心证明DNA为半保留复制。\n复制过程：\n1)解旋：解旋酶解开双链；\n2)引物合成：引物酶合成RNA引物；\n3)链延长：DNA聚合酶III，前导链连续合成，后随链不连续合成(Okazaki片段)；\n4)切除引物：DNA聚合酶I；\n5)连接：DNA连接酶连接Okazaki片段；\n6)校对：DNA聚合酶3\'→5\'外切酶活性校对。'},
+  {q:'简述蛋白质生物合成(翻译)的过程。',a:'翻译过程：\n1)氨基酸活化：氨酰-tRNA合成酶催化氨基酸+tRNA→氨酰-tRNA，消耗ATP；\n2)起始：核糖体小亚基结合mRNA，起始密码子AUG识别，大亚基结合形成起始复合物；\n3)延长：进位(氨酰-tRNA进入A位)→转肽(肽键形成)→移位(核糖体移动一个密码子)；\n4)终止：终止密码子(UAA/UAG/UGA)被释放因子识别，肽链释放；\n5)翻译后加工：折叠、修饰(磷酸化/糖基化)、定位。'},
+  {q:'简述酶的竞争性抑制的特点及其实际意义。',a:'特点：\n1)抑制剂与底物结构相似，竞争结合酶的活性中心；\n2)抑制程度取决于[I]/[S]比值；\n3)Km增大(亲和力降低)，Vmax不变；\n4)增加底物浓度可解除抑制。\n实际意义：\n1)磺胺类药物：对氨基苯磺酰胺与PABA竞争，抑制二氢叶酸合成酶；\n2)甲氨蝶呤：抑制二氢叶酸还原酶；\n3)5-氟尿嘧啶：抑制胸苷酸合酶；\n4)用于药物设计。'},
+  {q:'简述氧化磷酸化的机制及其与底物水平磷酸化的区别。',a:'氧化磷酸化：电子经呼吸链传递过程中释放能量，将ADP磷酸化为ATP。机制为化学渗透假说：电子传递产生质子梯度，质子经ATP合酶回流时驱动ATP合成。\n与底物水平磷酸化区别：\n1)氧化磷酸化需要完整线粒体膜和电子传递链；底物水平磷酸化不需要；\n2)氧化磷酸化生成ATP多(每NADH约2.5ATP)，底物水平磷酸化每次只生成1ATP；\n3)氧化磷酸化伴随电子传递，底物水平磷酸化伴随底物分解。'},
+  {q:'简述乳糖操纵子的调控机制。',a:'乳糖操纵子结构：调节基因(I)→启动子(P)→操纵基因(O)→结构基因(Z/Y/A)。\n负调控：\n1)无乳糖：阻遏蛋白与O结合，阻止RNA聚合酶转录；\n2)有乳糖：乳糖→别乳糖，与阻遏蛋白结合使其变构脱离O，转录开启。\n正调控：\n葡萄糖缺乏时，cAMP增多，cAMP-CAP复合物结合P上游，促进转录。\n两重调控确保优先利用葡萄糖，乳糖作为替代碳源。'},
+];
+
+function getDailyIndex(arr){
+  var day=Math.floor(Date.now()/(1000*60*60*24));
+  return day%arr.length;
+}
+
+function renderDailyOrganicReaction(){
+  var idx=getDailyIndex(organicNamedReactions);
+  var item=organicNamedReactions[idx];
+  var el=document.getElementById('dailyOrganicReaction');
+  if(!el) return;
+  var key='dailyOrg_'+getToday();
+  var answered=DB.get('dailyAnswers',{});
+  var userAns=answered[key]||'';
+  el.innerHTML=`
+    <div class="dictate-card">
+      <div class="flex-between"><span class="badge">有机化学</span><span class="text-sm text-muted">${item.name}</span></div>
+      <div class="dictate-q mt-8">${item.q}</div>
+      <textarea class="dictate-area" id="orgDailyInput" placeholder="在此默写答案..." oninput="saveDailyAnswer('org')">${userAns}</textarea>
+      <div class="dictate-a hidden" id="orgDailyAns" onclick="this.classList.toggle('hidden')">${esc(item.a)}</div>
+      <div class="dictate-toolbar">
+        <button class="btn btn-sm" onclick="document.getElementById('orgDailyAns').classList.toggle('hidden')">👁 点击显示答案</button>
+      </div>
+    </div>`;
+}
+
+function renderDailyAnalyticQ(){
+  var idx=getDailyIndex(analyticQuestions);
+  var item=analyticQuestions[idx];
+  var el=document.getElementById('dailyAnalyticQuestion');
+  if(!el) return;
+  var key='dailyAna_'+getToday();
+  var answered=DB.get('dailyAnswers',{});
+  var userAns=answered[key]||'';
+  el.innerHTML=`
+    <div class="dictate-card">
+      <div class="flex-between"><span class="badge">分析化学</span><span class="text-sm text-muted">每日大题 #${idx+1}</span></div>
+      <div class="dictate-q mt-8">${item.q}</div>
+      <textarea class="dictate-area" id="anaDailyInput" placeholder="在此默写答案..." oninput="saveDailyAnswer('ana')">${userAns}</textarea>
+      <div class="dictate-a hidden" id="anaDailyAns" onclick="this.classList.toggle('hidden')">${esc(item.a)}</div>
+      <div class="dictate-toolbar">
+        <button class="btn btn-sm" onclick="document.getElementById('anaDailyAns').classList.toggle('hidden')">👁 点击显示答案</button>
+      </div>
+    </div>`;
+}
+
+function renderDailyBiochemQ(){
+  var idx=getDailyIndex(biochemQuestions);
+  var item=biochemQuestions[idx];
+  var el=document.getElementById('dailyBiochemQuestion');
+  if(!el) return;
+  var key='dailyBio_'+getToday();
+  var answered=DB.get('dailyAnswers',{});
+  var userAns=answered[key]||'';
+  el.innerHTML=`
+    <div class="dictate-card">
+      <div class="flex-between"><span class="badge">生物化学</span><span class="text-sm text-muted">每日大题 #${idx+1}</span></div>
+      <div class="dictate-q mt-8">${item.q}</div>
+      <textarea class="dictate-area" id="bioDailyInput" placeholder="在此默写答案..." oninput="saveDailyAnswer('bio')">${userAns}</textarea>
+      <div class="dictate-a hidden" id="bioDailyAns" onclick="this.classList.toggle('hidden')">${esc(item.a)}</div>
+      <div class="dictate-toolbar">
+        <button class="btn btn-sm" onclick="document.getElementById('bioDailyAns').classList.toggle('hidden')">👁 点击显示答案</button>
+      </div>
+    </div>`;
+}
+
+function saveDailyAnswer(type){
+  var answered=DB.get('dailyAnswers',{});
+  var id=type+'DailyInput';
+  var input=document.getElementById(id);
+  if(!input) return;
+  var key=type==='org'?'dailyOrg_':type==='ana'?'dailyAna_':'dailyBio_';
+  key+=getToday();
+  answered[key]=input.value;
+  DB.set('dailyAnswers',answered);
+}
+
+// ============ 科目任务管理 ============
+function renderSubjectTasks(subject,elId){
+  var tasks=DB.get('subjectTasks',{});
+  var list=tasks[subject]||[];
+  var today=getToday();
+  var todayList=list.filter(function(t){return t.date===today;});
+  var el=document.getElementById(elId);
+  if(!el) return;
+  var html='';
+  if(!todayList.length){html='<div class="empty"><span class="emoji">📭</span>暂无任务，点击下方添加</div>';}
+  todayList.forEach(function(t){
+    var tm=state.taskTimers[t.id];
+    var timerState=tm?(tm.running?'running':'paused'):'idle';
+    var timerDisplay=tm?formatTaskTime(tm):'00:00';
+    html+=`<div class="task-item${t.done?' done':''}">`;
+    html+=`<div class="task-check${t.done?' done':''}" onclick="toggleSubjectTask('${subject}',${t.id})">${t.done?'✓':''}</div>`;
+    html+=`<div class="task-body">`;
+    html+=`<div class="task-name">${esc(t.name)}</div>`;
+    html+=`<div class="task-meta">`;
+    if(t.spentMin) html+=`<span class="task-time">⏱ 累计${t.spentMin}min</span>`;
+    html+=`</div>`;
+    if(t.note) html+=`<div class="task-note">📝 ${esc(t.note)}</div>`;
+    // 正计时器
+    html+=`<div class="task-timer-bar">`;
+    html+=`<div class="task-timer-display ${timerState}" id="stt_${t.id}">${timerDisplay}</div>`;
+    if(!tm||(!tm.running&&tm.accumulated===0)){
+      html+=`<button class="task-timer-btn start" onclick="startSubjectTimer('${subject}',${t.id})">▶</button>`;
+    } else if(tm.running){
+      html+=`<button class="task-timer-btn pause" onclick="pauseSubjectTimer('${subject}',${t.id})">⏸</button>`;
+    } else {
+      html+=`<button class="task-timer-btn start" onclick="resumeSubjectTimer('${subject}',${t.id})">▶</button>`;
+    }
+    html+=`<button class="task-timer-btn stop" onclick="stopSubjectTimer('${subject}',${t.id})">⏹</button>`;
+    html+=`</div>`;
+    html+=`<div class="task-meta" style="margin-top:6px">`;
+    html+=`<button class="btn btn-sm" onclick="addSubjectTaskNote('${subject}',${t.id})">📝 备注</button>`;
+    html+=`<button class="btn btn-sm" onclick="delSubjectTask('${subject}',${t.id})" style="color:var(--danger)">🗑</button>`;
+    html+=`</div>`;
+    html+=`</div></div>`;
+  });
+  el.innerHTML=html;
+}
+
+function showSubjectTaskModal(subject){
+  var subjectName={organic:'有机化学',analytic:'分析化学',biochem:'生物化学'}[subject];
+  var html=`<div class="modal-header"><h3>${subjectName} - 添加任务</h3><button class="modal-close" onclick="closeModal()">✕</button></div>`;
+  html+='<div class="form-group"><label class="form-label">任务名称</label><input class="form-input" id="subjectTaskName" placeholder="如：复习SN1/SN2机理"></div>';
+  html+='<div class="form-group"><label class="form-label">备注</label><textarea class="form-textarea" id="subjectTaskNote" placeholder="学习要点、页码等"></textarea></div>';
+  html+=`<button class="btn btn-primary btn-block" onclick="addSubjectTask('${subject}')">添加任务</button>`;
+  showModal(html);
+}
+
+function addSubjectTask(subject){
+  var name=document.getElementById('subjectTaskName').value.trim();
+  if(!name) return;
+  var note=document.getElementById('subjectTaskNote').value.trim();
+  var tasks=DB.get('subjectTasks',{});
+  if(!tasks[subject]) tasks[subject]=[];
+  tasks[subject].push({id:Date.now()+Math.random(),name:name,note:note,date:getToday(),done:false,spentMin:0});
+  DB.set('subjectTasks',tasks);
+  closeModal();
+  var elId=subject+'TaskList';
+  renderSubjectTasks(subject,elId);
+}
+
+function toggleSubjectTask(subject,id){
+  var tasks=DB.get('subjectTasks',{});
+  var list=tasks[subject]||[];
+  var t=list.find(function(x){return x.id===id;});
+  if(t){
+    t.done=!t.done;
+    if(t.done){
+      if(state.taskTimers['st_'+id]){stopSubjectTimer(subject,id,true);}
+      var studyTime=DB.get('studyTime',{});
+      studyTime[getToday()]=(studyTime[getToday()]||0)+(t.spentMin||0);
+      DB.set('studyTime',studyTime);
+    }
+    DB.set('subjectTasks',tasks);
+    renderSubjectTasks(subject,subject+'TaskList');
+    renderHome();
+  }
+}
+
+function delSubjectTask(subject,id){
+  if(!confirm('删除此任务？')) return;
+  var stKey='st_'+id;
+  if(state.taskTimers[stKey]){clearInterval(state.taskTimers[stKey].timer);delete state.taskTimers[stKey];}
+  var tasks=DB.get('subjectTasks',{});
+  if(tasks[subject]){tasks[subject]=tasks[subject].filter(function(t){return t.id!==id;});}
+  DB.set('subjectTasks',tasks);
+  renderSubjectTasks(subject,subject+'TaskList');
+}
+
+function addSubjectTaskNote(subject,id){
+  var tasks=DB.get('subjectTasks',{});
+  var t=(tasks[subject]||[]).find(function(x){return x.id===id;});
+  if(!t) return;
+  var note=prompt('记录学习心得：',t.note||'');
+  if(note!==null){t.note=note;DB.set('subjectTasks',tasks);renderSubjectTasks(subject,subject+'TaskList');}
+}
+
+// 科目任务正计时器
+function startSubjectTimer(subject,id){
+  var stKey='st_'+id;
+  Object.keys(state.taskTimers).forEach(function(k){
+    if(state.taskTimers[k].running&&k!==stKey){
+      // 暂停其他计时器
+      if(k.indexOf('st_')===0){
+        var otherId=parseInt(k.replace('st_',''));
+        pauseSubjectTimer(subject,otherId);
+      }
+    }
+  });
+  state.taskTimers[stKey]={running:true,startTs:Date.now(),accumulated:0,timer:null,subject:subject,id:id};
+  state.taskTimers[stKey].timer=setInterval(function(){updateSubjectTimerDisplay(id);},1000);
+  renderSubjectTasks(subject,subject+'TaskList');
+}
+
+function resumeSubjectTimer(subject,id){
+  var stKey='st_'+id;
+  var tm=state.taskTimers[stKey];
+  if(!tm) return;
+  tm.running=true;tm.startTs=Date.now();
+  tm.timer=setInterval(function(){updateSubjectTimerDisplay(id);},1000);
+  renderSubjectTasks(subject,subject+'TaskList');
+}
+
+function pauseSubjectTimer(subject,id){
+  var stKey='st_'+id;
+  var tm=state.taskTimers[stKey];
+  if(!tm||!tm.running) return;
+  clearInterval(tm.timer);
+  tm.accumulated+=Math.floor((Date.now()-tm.startTs)/1000);
+  tm.running=false;
+  renderSubjectTasks(subject,subject+'TaskList');
+}
+
+function stopSubjectTimer(subject,id,silent){
+  var stKey='st_'+id;
+  var tm=state.taskTimers[stKey];
+  if(!tm) return;
+  clearInterval(tm.timer);
+  var totalSec=tm.accumulated;
+  if(tm.running){totalSec+=Math.floor((Date.now()-tm.startTs)/1000);}
+  delete state.taskTimers[stKey];
+  if(totalSec>0){
+    var tasks=DB.get('subjectTasks',{});
+    var t=(tasks[subject]||[]).find(function(x){return x.id===id;});
+    if(t){
+      t.spentMin=(t.spentMin||0)+Math.round(totalSec/60);
+      DB.set('subjectTasks',tasks);
+      if(!silent) alert('本次计时：'+formatSeconds(totalSec)+'\n累计：'+t.spentMin+'分钟');
+    }
+    var studyTime=DB.get('studyTime',{});
+    studyTime[getToday()]=(studyTime[getToday()]||0)+Math.round(totalSec/60);
+    DB.set('studyTime',studyTime);
+  }
+  renderSubjectTasks(subject,subject+'TaskList');
+  renderHome();
+}
+
+function updateSubjectTimerDisplay(id){
+  var el=document.getElementById('stt_'+id);
+  if(!el) return;
+  var stKey='st_'+id;
+  var tm=state.taskTimers[stKey];
+  if(!tm) return;
+  var sec=tm.accumulated;
+  if(tm.running){sec+=Math.floor((Date.now()-tm.startTs)/1000);}
+  el.textContent=formatSeconds(sec);
+}
 
 // ============ 笔记通用 ============
 function renderNotes(key,elId){
