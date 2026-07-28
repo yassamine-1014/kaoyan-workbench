@@ -1,0 +1,2861 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#9B8DC4">
+<title>考研工作台 · 中国药科大学</title>
+<style>
+/* ============ 主题变量 ============ */
+:root{
+  --primary:#9B8DC4;
+  --primary-dark:#7B6BA8;
+  --primary-light:#C9BFDF;
+  --sidebar-w:264px;
+  --primary-bg:#F3F0F9;
+  --primary-bg2:#E8E2F3;
+  --accent:#B8A8D9;
+  --bg:#F5F3F8;
+  --card:#FFFFFF;
+  --text:#2D2640;
+  --text2:#6B6480;
+  --text3:#A09BB0;
+  --border:#E8E2EE;
+  --success:#6BBF8A;
+  --warning:#E8A87C;
+  --danger:#D87890;
+  --shadow:0 2px 12px rgba(123,107,168,0.08);
+  --shadow-lg:0 4px 20px rgba(123,107,168,0.15);
+  --radius:16px;
+  --radius-sm:10px;
+}
+[data-theme="paper"]{
+  --primary:#8E7AB5;
+  --primary-dark:#6B5A95;
+  --primary-light:#C4B8D8;
+  --primary-bg:#F5EFE0;
+  --primary-bg2:#EDE5D0;
+  --bg:#F8F3E8;
+  --card:#FDFAF0;
+  --text:#3D3320;
+  --text2:#6B5E48;
+  --text3:#A89878;
+  --border:#E0D8C0;
+  --shadow:0 2px 12px rgba(107,90,149,0.06);
+  --shadow-lg:0 4px 20px rgba(107,90,149,0.12);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  font-size:14px;
+  line-height:1.5;
+  overscroll-behavior:none;
+}
+input,textarea,button,select{font-family:inherit;font-size:inherit;color:inherit;}
+button{cursor:pointer;border:none;background:none;}
+ul{list-style:none;}
+/* 滚动条隐藏 */
+::-webkit-scrollbar{width:0;height:0;display:none;}
+
+/* ============ App容器 (iPad 双栏布局) ============ */
+#app{
+  width:100%;
+  max-width:1280px;
+  margin:0 auto;
+  height:100vh;
+  height:100dvh;
+  position:relative;
+  overflow:hidden;
+  background:var(--bg);
+  display:flex;
+}
+
+/* ============ 左侧导航栏 (iPad常驻) ============ */
+.drawer-mask{
+  position:absolute;inset:0;
+  background:rgba(0,0,0,0.4);
+  opacity:0;pointer-events:none;
+  transition:opacity .3s;z-index:90;
+}
+.drawer-mask.open{opacity:1;pointer-events:auto;}
+.drawer{
+  width:var(--sidebar-w);
+  flex-shrink:0;
+  background:var(--card);
+  position:relative;
+  z-index:100;
+  display:flex;flex-direction:column;
+  box-shadow:2px 0 12px rgba(123,107,168,0.06);
+  border-right:1px solid var(--border);
+}
+.drawer-header{
+  padding:24px 20px 16px;
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  color:#fff;
+}
+.drawer-header h2{font-size:18px;margin-bottom:4px;}
+.drawer-header p{font-size:12px;opacity:0.85;}
+.drawer-nav{
+  flex:1;overflow-y:auto;
+  padding:8px 0 20px;
+}
+.nav-group{margin-bottom:4px;}
+.nav-group-title{
+  font-size:11px;color:var(--text3);
+  padding:12px 20px 4px;font-weight:600;
+  letter-spacing:1px;text-transform:uppercase;
+}
+.nav-item{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 20px;
+  font-size:14px;color:var(--text);
+  transition:background .2s;
+}
+.nav-item:active{background:var(--primary-bg);}
+.nav-item.active{background:var(--primary-bg);color:var(--primary-dark);font-weight:600;}
+.nav-icon{font-size:18px;width:24px;text-align:center;}
+.nav-arrow{margin-left:auto;font-size:10px;color:var(--text3);}
+
+/* 折叠子菜单 */
+.subnav{max-height:0;overflow:hidden;transition:max-height .3s;}
+.subnav.open{max-height:500px;}
+.subnav .nav-item{padding-left:48px;font-size:13px;color:var(--text2);}
+
+/* ============ 主内容区 ============ */
+.main{
+  flex:1;
+  height:100%;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  padding-bottom:24px;
+  min-width:0;
+}
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:var(--bg);
+  padding:16px 24px 8px;
+  display:flex;align-items:center;gap:12px;
+}
+.topbar::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:16px;
+  background:var(--bg);z-index:-1;
+}
+.menu-btn{
+  width:36px;height:36px;border-radius:10px;
+  background:var(--card);box-shadow:var(--shadow);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;color:var(--primary);
+}
+.topbar-title{font-size:20px;font-weight:700;flex:1;}
+.topbar-right{display:flex;gap:10px;}
+.topbar-icon{
+  height:36px;padding:0 14px;border-radius:10px;
+  background:var(--card);box-shadow:var(--shadow);
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  font-size:13px;color:var(--primary);font-weight:500;
+}
+
+/* ============ 页面容器 ============ */
+.page{display:none;padding:8px 24px;animation:fadeIn .3s;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+/* ============ 卡片 ============ */
+.card{
+  background:var(--card);
+  border-radius:var(--radius);
+  padding:18px;
+  margin-bottom:12px;
+  box-shadow:var(--shadow);
+}
+.card-title{
+  font-size:15px;font-weight:700;margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;
+}
+.card-title .emoji{font-size:18px;}
+
+/* ============ 首页倒计时 ============ */
+.countdown-hero{
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  border-radius:20px;
+  padding:24px 20px;
+  color:#fff;text-align:center;
+  margin-bottom:12px;
+  position:relative;overflow:hidden;
+}
+.countdown-hero::after{
+  content:"";position:absolute;
+  width:160px;height:160px;border-radius:50%;
+  background:rgba(255,255,255,0.08);
+  top:-60px;right:-40px;
+}
+.countdown-hero .label{font-size:13px;opacity:0.9;margin-bottom:4px;}
+.countdown-hero .days{
+  font-size:56px;font-weight:800;line-height:1;
+  margin:4px 0;text-shadow:0 2px 8px rgba(0,0,0,0.15);
+}
+.countdown-hero .days::after{content:"天";font-size:18px;font-weight:400;margin-left:4px;}
+.countdown-hero .target{font-size:13px;opacity:0.85;}
+.countdown-hero .exam-date{font-size:12px;opacity:0.7;margin-top:4px;}
+
+.stage-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px;}
+.stage-card{
+  background:var(--card);border-radius:var(--radius-sm);
+  padding:12px;box-shadow:var(--shadow);text-align:center;
+}
+.stage-card .s-name{font-size:11px;color:var(--text2);margin-bottom:4px;}
+.stage-card .s-days{font-size:22px;font-weight:700;color:var(--primary-dark);}
+.stage-card .s-days::after{content:"天";font-size:10px;color:var(--text3);margin-left:2px;}
+
+.daily-quote{
+  background:var(--primary-bg);
+  border-radius:var(--radius);padding:14px 16px;
+  margin-bottom:12px;font-size:13px;color:var(--primary-dark);
+  border-left:3px solid var(--primary);
+}
+.daily-quote .q-title{font-weight:700;margin-bottom:4px;font-size:12px;}
+
+.stats-row{display:flex;gap:10px;margin-bottom:12px;}
+.stat-mini{
+  flex:1;background:var(--card);border-radius:var(--radius-sm);
+  padding:12px 8px;text-align:center;box-shadow:var(--shadow);
+}
+.stat-mini .s-val{font-size:20px;font-weight:700;color:var(--primary-dark);}
+.stat-mini .s-label{font-size:10px;color:var(--text2);margin-top:2px;}
+
+.school-banner{
+  background:var(--primary-bg);border-radius:var(--radius);
+  padding:14px;margin-bottom:12px;
+  display:flex;align-items:center;gap:12px;
+}
+.school-banner .school-logo{
+  width:44px;height:44px;border-radius:12px;
+  background:var(--primary);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;font-weight:700;flex-shrink:0;
+}
+.school-banner .school-info h3{font-size:14px;font-weight:700;}
+.school-banner .school-info p{font-size:11px;color:var(--text2);margin-top:2px;}
+
+/* ============ 每日计划 ============ */
+.plan-tabs{
+  display:flex;gap:4px;background:var(--primary-bg);
+  border-radius:10px;padding:3px;margin-bottom:12px;
+}
+.plan-tab{
+  flex:1;padding:8px;text-align:center;
+  font-size:12px;border-radius:8px;color:var(--text2);
+  transition:all .2s;
+}
+.plan-tab.active{background:var(--card);color:var(--primary-dark);font-weight:600;box-shadow:var(--shadow);}
+.plan-tab .badge{
+  display:inline-block;min-width:18px;height:18px;line-height:18px;
+  border-radius:9px;background:var(--primary);color:#fff;
+  font-size:10px;padding:0 5px;margin-left:2px;
+}
+
+.task-item{
+  background:var(--card);border-radius:var(--radius-sm);
+  padding:12px;margin-bottom:8px;box-shadow:var(--shadow);
+  display:flex;align-items:flex-start;gap:10px;
+  position:relative;
+}
+.task-check{
+  width:22px;height:22px;border-radius:50%;
+  border:2px solid var(--primary);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  margin-top:1px;font-size:12px;color:#fff;transition:all .2s;
+}
+.task-check.done{background:var(--success);border-color:var(--success);}
+.task-body{flex:1;min-width:0;}
+.task-name{font-size:14px;font-weight:500;word-break:break-word;}
+.task-item.done .task-name{text-decoration:line-through;color:var(--text3);}
+.task-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;}
+.task-tag{
+  font-size:10px;padding:2px 8px;border-radius:4px;
+  background:var(--primary-bg);color:var(--primary-dark);
+}
+.task-tag.english{background:#E8F0FE;color:#3B6FE0;}
+.task-tag.politics{background:#FDE8E8;color:#D84848;}
+.task-tag.major{background:#E8F5E9;color:#2E7D32;}
+.task-time{font-size:10px;color:var(--text3);}
+.task-note{font-size:11px;color:var(--text2);margin-top:4px;padding:4px 8px;background:var(--primary-bg);border-radius:6px;}
+
+.add-btn{
+  position:fixed;bottom:24px;right:24px;
+  width:52px;height:52px;border-radius:50%;
+  background:var(--primary);color:#fff;
+  font-size:28px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 16px rgba(123,107,168,0.4);
+  z-index:40;
+}
+
+/* ============ 科目模块 ============ */
+.subject-header{
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  border-radius:20px;padding:20px;color:#fff;
+  margin-bottom:12px;text-align:center;
+}
+.subject-header h2{font-size:20px;margin-bottom:4px;}
+.subject-header p{font-size:12px;opacity:0.85;}
+
+.phase-timeline{
+  display:flex;gap:4px;margin-bottom:12px;overflow-x:auto;
+  padding-bottom:4px;
+}
+.phase-item{
+  flex-shrink:0;background:var(--card);border-radius:10px;
+  padding:8px 12px;box-shadow:var(--shadow);min-width:110px;
+  border-left:3px solid var(--primary);
+}
+.phase-item .ph-month{font-size:10px;color:var(--text3);}
+.phase-item .ph-title{font-size:13px;font-weight:600;margin:2px 0;}
+.phase-item .ph-desc{font-size:11px;color:var(--text2);}
+
+.section-block{
+  background:var(--card);border-radius:var(--radius);
+  padding:14px;margin-bottom:12px;box-shadow:var(--shadow);
+}
+.section-block h3{font-size:14px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+
+/* 单词统计 */
+.word-stats{display:flex;gap:8px;margin-bottom:10px;}
+.word-stat{
+  flex:1;text-align:center;padding:10px;
+  background:var(--primary-bg);border-radius:10px;
+}
+.word-stat .ws-val{font-size:20px;font-weight:700;color:var(--primary-dark);}
+.word-stat .ws-label{font-size:10px;color:var(--text2);}
+
+/* 文件上传区 */
+.file-zone{
+  border:2px dashed var(--primary-light);
+  border-radius:var(--radius-sm);padding:20px;
+  text-align:center;color:var(--text3);
+  margin-bottom:10px;transition:all .2s;
+}
+.file-zone:active{background:var(--primary-bg);border-color:var(--primary);}
+.file-zone .fz-icon{font-size:32px;margin-bottom:8px;}
+.file-zone .fz-text{font-size:12px;}
+.file-list-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px;background:var(--primary-bg);border-radius:10px;
+  margin-bottom:6px;
+}
+.file-list-item .fl-icon{font-size:20px;}
+.file-list-item .fl-info{flex:1;min-width:0;}
+.file-list-item .fl-name{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.file-list-item .fl-size{font-size:10px;color:var(--text3);}
+.file-list-item .fl-del{font-size:18px;color:var(--danger);padding:4px;}
+
+/* 有机化学反应框架 */
+.reaction-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.reaction-btn{
+  background:var(--primary-bg);border-radius:8px;
+  padding:10px 8px;font-size:12px;text-align:center;
+  color:var(--primary-dark);font-weight:500;
+  transition:all .2s;
+}
+.reaction-btn:active{background:var(--primary);color:#fff;}
+
+/* ============ 速算练习 ============ */
+.calc-screen{
+  background:var(--card);border-radius:var(--radius);
+  padding:20px;text-align:center;box-shadow:var(--shadow);
+  margin-bottom:12px;
+}
+.calc-question{font-size:36px;font-weight:700;color:var(--text);margin-bottom:16px;}
+.calc-input{
+  width:100%;font-size:24px;text-align:center;
+  border:2px solid var(--primary-light);border-radius:12px;
+  padding:12px;margin-bottom:12px;background:var(--primary-bg);
+}
+.calc-input:focus{border-color:var(--primary);outline:none;}
+.calc-timer{font-size:14px;color:var(--text2);margin-bottom:8px;}
+.calc-score{display:flex;gap:12px;justify-content:center;}
+.calc-score span{font-size:13px;}
+.calc-score .correct{color:var(--success);}
+.calc-score .wrong{color:var(--danger);}
+
+/* ============ 大题默写 ============ */
+.dictate-card{
+  background:var(--card);border-radius:var(--radius);
+  padding:16px;margin-bottom:12px;box-shadow:var(--shadow);
+}
+.dictate-q{font-size:15px;font-weight:600;margin-bottom:8px;}
+.dictate-a{
+  font-size:13px;color:var(--text2);
+  padding:12px;background:var(--primary-bg);border-radius:8px;
+  margin-bottom:8px;position:relative;
+}
+.dictate-a.hidden{color:transparent;background:var(--primary-bg2);}
+.dictate-a.hidden::after{
+  content:"点击查看答案";position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;color:var(--primary-dark);
+}
+.dictate-area{
+  width:100%;min-height:120px;border:1px solid var(--border);
+  border-radius:8px;padding:10px;font-size:13px;
+  background:var(--bg);resize:vertical;
+}
+.dictate-toolbar{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+
+/* ============ 番茄钟 ============ */
+.pomodoro-overlay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(45,38,64,0.6);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;
+  flex-direction:column;
+}
+.pomodoro-overlay.open{display:flex;}
+.pomodoro-circle{
+  width:240px;height:240px;border-radius:50%;
+  border:6px solid rgba(255,255,255,0.15);
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;color:#fff;margin-bottom:28px;
+  position:relative;
+}
+.pomodoro-circle .progress{
+  position:absolute;inset:-6px;border-radius:50%;
+  background:conic-gradient(var(--primary-light) 0deg, transparent 0deg);
+  -webkit-mask:radial-gradient(transparent 50%, #000 50%);
+  mask:radial-gradient(transparent 50%, #000 50%);
+}
+.pomodoro-time{font-size:48px;font-weight:700;z-index:1;}
+.pomodoro-label{font-size:15px;opacity:0.7;z-index:1;}
+.pomodoro-controls{display:flex;gap:20px;}
+.pomodoro-btn{
+  width:60px;height:60px;border-radius:50%;
+  background:rgba(255,255,255,0.15);color:#fff;
+  font-size:24px;display:flex;align-items:center;justify-content:center;
+  transition:transform .15s;
+}
+.pomodoro-btn:active{transform:scale(0.92);}
+.pomodoro-btn.primary{background:var(--primary);}
+.pomodoro-close{
+  position:absolute;top:24px;right:24px;
+  color:#fff;font-size:28px;
+}
+
+/* ============ 底部导航 ============ */
+/* iPad上隐藏底部导航（侧边栏已常驻） */
+.bottom-nav{display:none;}
+.nav-btn{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  font-size:10px;color:var(--text3);padding:4px 8px;
+}
+.nav-btn.active{color:var(--primary-dark);}
+.nav-btn .nb-icon{font-size:20px;}
+
+/* ============ 按钮 ============ */
+.btn{
+  padding:10px 16px;border-radius:10px;
+  font-size:13px;font-weight:500;
+  background:var(--primary-bg);color:var(--primary-dark);
+  transition:all .2s;
+}
+.btn:active{transform:scale(0.97);}
+.btn-primary{background:var(--primary);color:#fff;}
+.btn-outline{border:1px solid var(--primary);color:var(--primary);background:transparent;}
+.btn-sm{padding:6px 10px;font-size:11px;}
+.btn-block{width:100%;padding:12px;font-size:14px;}
+
+/* ============ 弹窗 ============ */
+.modal-mask{
+  position:fixed;inset:0;background:rgba(0,0,0,0.5);
+  z-index:150;display:none;align-items:center;justify-content:center;
+}
+.modal-mask.open{display:flex;}
+.modal{
+  background:var(--card);width:460px;max-width:90vw;
+  border-radius:20px;padding:24px;
+  max-height:85vh;overflow-y:auto;
+  animation:scaleIn .25s;
+}
+@keyframes scaleIn{from{opacity:0;transform:scale(0.95);}to{opacity:1;transform:none;}}
+.modal-header{
+  display:flex;align-items:center;margin-bottom:16px;
+}
+.modal-header h3{font-size:16px;font-weight:700;flex:1;}
+.modal-close{font-size:22px;color:var(--text3);padding:4px;}
+.form-group{margin-bottom:14px;}
+.form-label{font-size:12px;color:var(--text2);margin-bottom:6px;display:block;}
+.form-input,.form-select,.form-textarea{
+  width:100%;padding:10px 12px;border:1px solid var(--border);
+  border-radius:10px;background:var(--bg);font-size:14px;
+}
+.form-input:focus,.form-select:focus,.form-textarea:focus{
+  border-color:var(--primary);outline:none;
+}
+.form-textarea{min-height:80px;resize:vertical;}
+.tag-selector{display:flex;gap:6px;flex-wrap:wrap;}
+.tag-selector .ts-item{
+  padding:6px 14px;border-radius:8px;font-size:12px;
+  background:var(--primary-bg);color:var(--text2);
+}
+.tag-selector .ts-item.active{background:var(--primary);color:#fff;}
+
+/* ============ AI助手 ============ */
+.ai-overlay{
+  position:fixed;inset:0;z-index:180;
+  background:rgba(0,0,0,0.3);
+  display:none;align-items:flex-end;justify-content:flex-end;
+}
+.ai-overlay.open{display:flex;}
+.ai-panel{
+  background:var(--bg);width:420px;max-width:90vw;height:100vh;height:100dvh;
+  display:flex;flex-direction:column;
+  box-shadow:-4px 0 24px rgba(0,0,0,0.15);
+  animation:slideInRight .3s;
+}
+@keyframes slideInRight{from{transform:translateX(100%);}to{transform:none;}}
+.ai-header{
+  padding:16px 20px;background:var(--card);
+  display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid var(--border);
+}
+.ai-header .ai-title{flex:1;font-size:16px;font-weight:700;}
+.ai-header .ai-close{font-size:22px;color:var(--text3);}
+.ai-messages{flex:1;overflow-y:auto;padding:16px;}
+.ai-msg{
+  max-width:80%;padding:10px 14px;border-radius:14px;
+  margin-bottom:10px;font-size:13px;line-height:1.6;
+}
+.ai-msg.user{background:var(--primary);color:#fff;align-self:flex-end;border-bottom-right-radius:4px;margin-left:auto;}
+.ai-msg.bot{background:var(--card);color:var(--text);border-bottom-left-radius:4px;box-shadow:var(--shadow);}
+.ai-suggestions{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.ai-sug{padding:6px 12px;border-radius:8px;font-size:11px;background:var(--primary-bg);color:var(--primary-dark);}
+.ai-input-bar{
+  padding:12px;background:var(--card);border-top:1px solid var(--border);
+  display:flex;gap:8px;
+}
+.ai-input{
+  flex:1;padding:10px 14px;border-radius:20px;
+  border:1px solid var(--border);font-size:13px;background:var(--bg);
+}
+.ai-send{
+  width:40px;height:40px;border-radius:50%;
+  background:var(--primary);color:#fff;font-size:16px;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* ============ 统计图表 ============ */
+.chart-bar-container{display:flex;align-items:flex-end;gap:4px;height:120px;margin:12px 0;}
+.chart-bar{
+  flex:1;background:linear-gradient(180deg,var(--primary),var(--primary-light));
+  border-radius:4px 4px 0 0;min-height:4px;
+  position:relative;transition:height .3s;
+}
+.chart-bar-label{font-size:9px;color:var(--text3);text-align:center;margin-top:4px;}
+.pie-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.pie-legend-item{display:flex;align-items:center;gap:4px;font-size:11px;}
+.pie-legend-dot{width:10px;height:10px;border-radius:3px;}
+
+/* ============ 通用工具 ============ */
+.empty{text-align:center;padding:30px 20px;color:var(--text3);font-size:13px;}
+.empty .emoji{font-size:36px;display:block;margin-bottom:8px;}
+.flex-between{display:flex;align-items:center;justify-content:space-between;}
+.mt-8{margin-top:8px;}.mt-12{margin-top:12px;}.mb-8{margin-bottom:8px;}
+.text-sm{font-size:12px;}.text-muted{color:var(--text3);}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;background:var(--primary-bg);color:var(--primary-dark);}
+.divider{height:1px;background:var(--border);margin:12px 0;}
+
+/* 情绪树洞 */
+.mood-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-bottom:10px;}
+.mood-item{
+  aspect-ratio:1;border-radius:12px;background:var(--primary-bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:24px;gap:2px;
+}
+.mood-item span{font-size:10px;color:var(--text2);}
+.mood-item.active{background:var(--primary);}
+
+/* 碎片卡片 */
+.flashcard{
+  background:var(--card);border-radius:var(--radius);
+  padding:20px;box-shadow:var(--shadow-lg);
+  text-align:center;min-height:160px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  margin-bottom:12px;
+}
+.flashcard .fc-cat{font-size:10px;color:var(--primary-dark);background:var(--primary-bg);padding:2px 10px;border-radius:10px;margin-bottom:10px;}
+.flashcard .fc-q{font-size:16px;font-weight:600;margin-bottom:10px;}
+.flashcard .fc-a{font-size:13px;color:var(--text2);}
+
+/* 信息备忘 */
+.info-item{
+  background:var(--card);border-radius:var(--radius-sm);
+  padding:12px;margin-bottom:8px;box-shadow:var(--shadow);
+  border-left:3px solid var(--primary);
+}
+.info-item .ii-title{font-size:13px;font-weight:600;margin-bottom:4px;}
+.info-item .ii-content{font-size:12px;color:var(--text2);}
+.info-item .ii-link{font-size:11px;color:var(--primary-dark);margin-top:4px;display:inline-block;}
+
+/* PDF阅读器 */
+.pdf-viewer{
+  position:fixed;inset:0;z-index:200;background:#333;
+  display:none;flex-direction:column;
+}
+.pdf-viewer.open{display:flex;}
+.pdf-viewer iframe{flex:1;border:none;background:#fff;}
+.pdf-viewer .pv-bar{padding:16px 20px;background:#333;color:#fff;display:flex;align-items:center;gap:10px;}
+.pdf-viewer .pv-title{flex:1;font-size:14px;}
+.pdf-viewer .pv-close{font-size:22px;color:#fff;}
+
+/* ============ iPad 横屏优化 (宽屏双列卡片) ============ */
+@media(min-width:1024px){
+  .page{max-width:760px;margin:0 auto;}
+  .countdown-hero{padding:32px 24px;}
+  .countdown-hero .days{font-size:64px;}
+  .subject-header{padding:28px;}
+  .subject-header h2{font-size:24px;}
+  .card{padding:20px;}
+  .card-title{font-size:16px;}
+  .reaction-grid{grid-template-columns:repeat(4,1fr);}
+  .flashcard{min-height:200px;padding:32px;}
+  .flashcard .fc-q{font-size:18px;}
+  .flashcard .fc-a{font-size:14px;}
+  .modal{width:520px;}
+  .ai-panel{width:460px;}
+}
+
+/* ============ 小屏兼容 (iPhone等窄屏恢复抽屉模式) ============ */
+@media(max-width:767px){
+  :root{--sidebar-w:0px;}
+  #app{display:block;}
+  .drawer{
+    position:absolute;top:0;left:0;bottom:0;
+    width:280px;flex-shrink:0;
+    transform:translateX(-100%);
+    transition:transform .3s cubic-bezier(.4,0,.2,1);
+    z-index:100;
+    box-shadow:4px 0 24px rgba(0,0,0,0.1);
+    border-right:none;
+  }
+  .drawer.open{transform:translateX(0);}
+  .drawer-header{padding:40px 20px 16px;}
+  .main{padding-bottom:80px;}
+  .topbar{padding:44px 16px 8px;}
+  .topbar::before{height:44px;}
+  .topbar-icon{padding:0;width:36px;font-size:16px;}
+  .topbar-icon span{display:none;}
+  .page{padding:8px 16px;}
+  .stage-grid{grid-template-columns:1fr 1fr !important;}
+  .reaction-grid{grid-template-columns:1fr 1fr !important;}
+  .mood-grid{grid-template-columns:repeat(4,1fr) !important;}
+  .bottom-nav{display:flex;position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--card);justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px rgba(123,107,168,0.1);z-index:50;}
+  .add-btn{bottom:80px;right:16px;}
+  .modal-mask{align-items:flex-end !important;}
+  .modal{width:100%;max-width:480px;border-radius:20px 20px 0 0;animation:slideUp .3s;}
+  @keyframes slideUp{from{transform:translateY(100%);}to{transform:none;}}
+  .ai-overlay{align-items:stretch !important;justify-content:stretch !important;background:var(--bg);}
+  .ai-panel{width:100% !important;animation:none;}
+  .pomodoro-circle{width:200px !important;height:200px !important;}
+  .pomodoro-time{font-size:42px !important;}
+  .pomodoro-close{top:50px !important;right:20px !important;font-size:24px !important;}
+  .menu-btn{display:flex !important;}
+  .countdown-hero .days{font-size:56px;}
+  .subject-header h2{font-size:20px;}
+}
+.menu-btn{display:none;}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ============ 左侧抽屉 ============ -->
+<div class="drawer-mask" id="drawerMask"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-header">
+    <h2>考研工作台</h2>
+    <p>中国药科大学 · 药物化学</p>
+  </div>
+  <nav class="drawer-nav" id="drawerNav">
+    <!-- 导航由JS渲染 -->
+  </nav>
+</aside>
+
+<!-- ============ 主内容 ============ -->
+<div class="main" id="main">
+  <!-- 顶部栏 -->
+  <div class="topbar">
+    <button class="menu-btn" onclick="toggleDrawer()">☰</button>
+    <span class="topbar-title" id="topbarTitle">首页</span>
+    <div class="topbar-right">
+      <button class="topbar-icon" onclick="openAI()">🤖 <span>AI助手</span></button>
+      <button class="topbar-icon" onclick="navTo('pomodoro')">🍅 <span>番茄钟</span></button>
+    </div>
+  </div>
+
+  <!-- ====== 首页 ====== -->
+  <div class="page active" id="page-home">
+    <div class="school-banner">
+      <div class="school-logo">药</div>
+      <div class="school-info">
+        <h3>中国药科大学 · 药物化学</h3>
+        <p id="schoolSubText">点击设置分数线与报录比</p>
+      </div>
+    </div>
+
+    <div class="countdown-hero">
+      <div class="label">距离2026考研初试</div>
+      <div class="days" id="mainCountdown">--</div>
+      <div class="target" id="countdownTarget">2026年12月19日</div>
+      <div class="exam-date" id="examDateFull">坚持就是胜利 ✨</div>
+    </div>
+
+    <div class="stage-grid" id="stageGrid"></div>
+
+    <div class="daily-quote">
+      <div class="q-title">📖 今日寄语</div>
+      <div id="dailyQuote">加载中...</div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-mini"><div class="s-val" id="todayMinutes">0</div><div class="s-label">今日学习(分)</div></div>
+      <div class="stat-mini"><div class="s-val" id="todayRate">0%</div><div class="s-label">任务完成率</div></div>
+      <div class="stat-mini"><div class="s-val" id="todayWords">0</div><div class="s-label">今日单词</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="emoji">📊</span>本周学习时长</div>
+      <div class="chart-bar-container" id="weekChart"></div>
+    </div>
+  </div>
+
+  <!-- ====== 每日计划 ====== -->
+  <div class="page" id="page-plan">
+    <div class="plan-tabs" id="planTabs">
+      <div class="plan-tab active" data-tab="todo" onclick="switchPlanTab('todo')">待办 <span class="badge" id="cntTodo">0</span></div>
+      <div class="plan-tab" data-tab="done" onclick="switchPlanTab('done')">已完成 <span class="badge" id="cntDone">0</span></div>
+      <div class="plan-tab" data-tab="overdue" onclick="switchPlanTab('overdue')">逾期 <span class="badge" id="cntOverdue">0</span></div>
+    </div>
+    <div id="taskList"></div>
+    <div class="card">
+      <div class="card-title"><span class="emoji">🔁</span>每日固定任务</div>
+      <p class="text-sm text-muted">设置每日自动生成的固定任务，如背单词、刷题、复盘等。</p>
+      <button class="btn btn-sm mt-8" onclick="showRecurringModal()">+ 添加固定任务</button>
+      <div id="recurringList" class="mt-8"></div>
+    </div>
+  </div>
+
+  <!-- ====== 英语 ====== -->
+  <div class="page" id="page-english">
+    <div class="subject-header">
+      <h2>📖 英语</h2>
+      <p>日积月累，水滴石穿</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="emoji">🔤</span>单词背诵</div>
+      <div class="word-stats">
+        <div class="word-stat"><div class="ws-val" id="wordNew">0</div><div class="ws-label">今日新词</div></div>
+        <div class="word-stat"><div class="ws-val" id="wordReview">0</div><div class="ws-label">今日复习</div></div>
+        <div class="word-stat"><div class="ws-val" id="wordTotal">0</div><div class="ws-label">累计背诵</div></div>
+      </div>
+      <div class="flex-between mb-8">
+        <span class="text-sm text-muted">每日目标：<span id="wordGoal">150</span>词</span>
+        <button class="btn btn-sm" onclick="showWordModal()">设置</button>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="recordWords()">+ 记录本次背诵</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="emoji">📚</span>真题阅读</div>
+      <p class="text-sm text-muted mb-8">逐篇复盘，标注生词、长难句、错题原因</p>
+      <div id="readingList"></div>
+      <button class="btn btn-sm btn-block mt-8" onclick="showReadingModal()">+ 添加真题复盘</button>
+    </div>
+
+    <div class="phase-timeline" id="englishPhases"></div>
+
+    <div class="card">
+      <div class="card-title"><span class="emoji">📁</span>资料文件</div>
+      <div class="file-zone" onclick="document.getElementById('engFileInput').click()">
+        <div class="fz-icon">📤</div>
+        <div class="fz-text">点击上传PDF/视频/讲义</div>
+      </div>
+      <input type="file" id="engFileInput" accept=".pdf,.mp4,.mov,.webm,.doc,.docx" style="display:none" multiple onchange="uploadFile(event,'english')">
+      <div id="engFileList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="emoji">📝</span>作文模板/长难句/翻译</div>
+      <button class="btn btn-sm" onclick="addNote('english')">+ 添加笔记</button>
+      <div id="engNotes" class="mt-8"></div>
+    </div>
+  </div>
+
+  <!-- ====== 政治 ====== -->
+  <div class="page" id="page-politics">
+    <div class="subject-header">
+      <h2>⭐ 政治</h2>
+      <p>得选择题者得天下</p>
+    </div>
+
+    <div class="phase-timeline" id="politicsPhases"></div>
+
+    <div class="card">
+      <div class="card-title"><span class="emoji">🧠</span>知识点思维导图</div>
+      <p class="text-sm text-muted">上传或记录各章节思维导图</p>
+      <button class="btn btn-sm mt-8" onclick="addNote('politics-mindmap')">+ 添加导图笔记</button>
+      <div id="politicsMindmap" class="mt-8"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="emoji">❌</span>选择题错题本</div>
+      <button class="btn btn-sm" onclick="addNote('politics-wrong')">+ 添加错题</button>
+      <div id="politicsWrong" class="mt-8"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="emoji">✍️</span>大题背诵打卡</div>
+      <button class="btn btn-sm" onclick="addNote('politics-recite')">+ 添加背诵任务</button>
+      <div id="politicsRecite" class="mt-8"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="emoji">📂</span>肖八肖十 / 徐涛 / 腿姐</div>
+      <div class="file-zone" onclick="document.getElementById('polFileInput').click()">
+        <div class="fz-icon">📤</div>
+        <div class="fz-text">上传笔记/题目/视频</div>
+      </div>
+      <input type="file" id="polFileInput" accept=".pdf,.mp4,.mov,.webm,.doc,.docx" style="display:none" multiple onchange="uploadFile(event,'politics')">
+      <div id="polFileList"></div>
+    </div>
+  </div>
+
+  <!-- ====== 专业课 ====== -->
+  <div class="page" id="page-major">
+    <div class="subject-header">
+      <h2>🧪 专业课</h2>
+      <p>有机化学 · 分析化学 · 生物化学</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="emoji">📂</span>专业课资料库</div>
+      <div class="file-zone" onclick="document.getElementById('majorFileInput').click()">
+        <div class="fz-icon">📤</div>
+        <div class="fz-text">上传真题/网课/教材PDF</div>
+      </div>
+      <input type="file" id="majorFileInput" accept=".pdf,.mp4,.mov,.webm,.doc,.docx" style="display:none" multiple onchange="uploadFile(event,'major')">
+      <div id="majorFileList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="emoji">🏛️</span>院校信息</div>
+      <p class="text-sm text-muted">历年分数线、报录比资料</p>
+      <button class="btn btn-sm mt-8" onclick="addNote('major-school')">+ 添加院校信息</button>
+      <div id="majorSchool" class="mt-8"></div>
+    </div>
+  </div>
+
+  <!-- ====== 有机化学 ====== -->
+  <div class="page" id="page-organic">
+    <div class="subject-header">
+      <h2>⚗️ 有机化学</h2>
+      <p>反应框架 · 机理 · 合成</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="emoji">🧩</span>反应式背诵框架</div>
+      <p class="text-sm text-muted mb-8">点击查看各类有机物反应框架</p>
+      <div class="reaction-grid" id="organicReactions"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="emoji">🔄</span>反应机理</div>
+      <div class="reaction-grid" id="organicMechanisms"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="emoji">🧪</span>合成方法</div>
+      <button class="btn btn-sm" onclick="addNote('organic-synthesis')">+ 添加合成方法笔记</button>
+      <div id="organicSynthesis" class="mt-8"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="emoji">📄</span>资料文件</div>
+      <div class="file-zone" onclick="document.getElementById('orgFileInput').click()">
+        <div class="fz-icon">📤</div>
+        <div class="fz-text">上传PDF/视频</div>
+      </div>
+      <input type="file" id="orgFileInput" accept=".pdf,.mp4,.mov,.webm,.doc,.docx" style="display:none" multiple onchange="uploadFile(event,'organic')">
+      <div id="orgFileList"></div>
+    </div>
+  </div>
+
+  <!-- ====== 分析化学 ====== -->
+  <div class="page" id="page-analytic">
+    <div class="subject-header">
+      <h2>🔬 分析化学</h2>
+      <p>四大滴定 · 色谱 · 光谱</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="emoji">💧</span>四大滴定分析</div>
+      <div class="reaction-grid" id="analyticTitrations"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="emoji">🌈</span>光谱分析</div>
+      <div class="reaction-grid" id="analyticSpectroscopy"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="emoji">📊</span>色谱分析</div>
+      <div class="reaction-grid" id="analyticChromato"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="emoji">🧪</span>实验要点</div>
+      <button class="btn btn-sm" onclick="addNote('analytic-exp')">+ 添加实验笔记</button>
+      <div id="analyticExp" class="mt-8"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="emoji">📄</span>资料文件</div>
+      <div class="file-zone" onclick="document.getElementById('anaFileInput').click()">
+        <div class="fz-icon">📤</div>
+        <div class="fz-text">上传PDF/视频</div>
+      </div>
+      <input type="file" id="anaFileInput" accept=".pdf,.mp4,.mov,.webm,.doc,.docx" style="display:none" multiple onchange="uploadFile(event,'analytic')">
+      <div id="anaFileList"></div>
+    </div>
+  </div>
+
+  <!-- ====== 生物化学 ====== -->
+  <div class="page" id="page-biochem">
+    <div class="subject-header">
+      <h2>🧬 生物化学</h2>
+      <p>静态生化 · 动态生化 · 分子生物学</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="emoji">📝</span>静态生物化学</div>
+      <div class="reaction-grid" id="biochemStatic"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="emoji">⚡</span>动态生化反应</div>
+      <div class="reaction-grid" id="biochemDynamic"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="emoji">🧬</span>分子生物学</div>
+      <div class="reaction-grid" id="biochemMol"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="emoji">📄</span>资料文件</div>
+      <div class="file-zone" onclick="document.getElementById('bioFileInput').click()">
+        <div class="fz-icon">📤</div>
+        <div class="fz-text">上传PDF/视频</div>
+      </div>
+      <input type="file" id="bioFileInput" accept=".pdf,.mp4,.mov,.webm,.doc,.docx" style="display:none" multiple onchange="uploadFile(event,'biochem')">
+      <div id="bioFileList"></div>
+    </div>
+  </div>
+
+  <!-- ====== 速算练习 ====== -->
+  <div class="page" id="page-calc">
+    <div class="subject-header">
+      <h2>🔢 速算练习</h2>
+      <p>适配选择题计算与医学统计</p>
+    </div>
+    <div class="calc-screen">
+      <div class="calc-timer" id="calcTimer">⏱ 60s</div>
+      <div class="calc-question" id="calcQuestion">点击开始</div>
+      <input type="number" class="calc-input" id="calcInput" placeholder="输入答案" oninput="checkCalc()" style="display:none">
+      <div class="calc-score" id="calcScore" style="display:none">
+        <span class="correct">✓ 0</span><span class="wrong">✗ 0</span>
+      </div>
+      <button class="btn btn-primary btn-block" id="calcStartBtn" onclick="startCalc()">开始练习</button>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="emoji">⚙️</span>练习设置</div>
+      <div class="form-group">
+        <label class="form-label">题型</label>
+        <select class="form-select" id="calcType">
+          <option value="add">加法</option>
+          <option value="sub">减法</option>
+          <option value="mul">乘法</option>
+          <option value="div">除法</option>
+          <option value="mix">混合运算</option>
+          <option value="percent">百分比/统计</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">难度（数字范围）</label>
+        <select class="form-select" id="calcDiff">
+          <option value="10">简单 (1-10)</option>
+          <option value="50">中等 (1-50)</option>
+          <option value="100" selected>较难 (1-100)</option>
+          <option value="1000">困难 (1-1000)</option>
+        </select>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="emoji">❌</span>错题归档</div>
+      <div id="calcWrong"></div>
+    </div>
+  </div>
+
+  <!-- ====== 大题默写 ====== -->
+  <div class="page" id="page-dictate">
+    <div class="subject-header">
+      <h2>✍️ 大题默写</h2>
+      <p>还原答题卡 · 计时默写 · 批改打分</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="emoji">📋</span>默写任务</div>
+      <div class="flex-between mb-8">
+        <select class="form-select" id="dictateFilter" style="flex:1;margin-right:8px" onchange="renderDictate()">
+          <option value="all">全部科目</option>
+          <option value="organic">有机化学</option>
+          <option value="analytic">分析化学</option>
+          <option value="biochem">生物化学</option>
+          <option value="politics">政治</option>
+        </select>
+        <button class="btn btn-sm btn-primary" onclick="showDictateModal()">+ 添加</button>
+      </div>
+      <div id="dictateList"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="emoji">🖨️</span>导出</div>
+      <button class="btn btn-block" onclick="exportDictateList()">一键导出背诵清单</button>
+      <p class="text-sm text-muted mt-8">生成可打印的A4背诵清单</p>
+    </div>
+  </div>
+
+  <!-- ====== 考研信息 ====== -->
+  <div class="page" id="page-info">
+    <div class="subject-header">
+      <h2>📋 考研信息库</h2>
+      <p>研招网 · 干货资料 · 备忘录</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="emoji">🔗</span>常用网站</div>
+      <div id="infoLinks"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="emoji">📌</span>信息备忘</div>
+      <button class="btn btn-sm" onclick="addNote('info')">+ 添加备忘</button>
+      <div id="infoNotes" class="mt-8"></div>
+    </div>
+  </div>
+
+  <!-- ====== 统计看板 ====== -->
+  <div class="page" id="page-stats">
+    <div class="subject-header">
+      <h2>📊 学习统计</h2>
+      <p>数据驱动 · 持续进步</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="emoji">📅</span>本周学习时长</div>
+      <div class="chart-bar-container" id="statsWeekChart"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="emoji">📈</span>本月学习时长</div>
+      <div class="chart-bar-container" id="statsMonthChart"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="emoji">🍰</span>各科投入占比</div>
+      <div id="subjectPie"></div>
+      <div class="pie-legend" id="subjectLegend"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="emoji">📝</span>学习报告</div>
+      <div id="reportContent" class="text-sm"></div>
+      <button class="btn btn-block mt-12" onclick="exportReport()">导出学习报告</button>
+    </div>
+  </div>
+
+  <!-- ====== 错题本 ====== -->
+  <div class="page" id="page-wrong">
+    <div class="subject-header">
+      <h2>❌ 错题本整合库</h2>
+      <p>统一收纳 · 按考点分类</p>
+    </div>
+    <div class="flex-between mb-8">
+      <select class="form-select" id="wrongFilter" style="flex:1;margin-right:8px" onchange="renderWrongBook()">
+        <option value="all">全部</option>
+        <option value="english">英语</option>
+        <option value="politics">政治</option>
+        <option value="major">专业课</option>
+      </select>
+      <button class="btn btn-sm btn-primary" onclick="showWrongModal()">+ 添加</button>
+    </div>
+    <div id="wrongBookList"></div>
+  </div>
+
+  <!-- ====== 碎片速记 ====== -->
+  <div class="page" id="page-flashcard">
+    <div class="subject-header">
+      <h2>🃏 碎片速记卡片</h2>
+      <p>午休 · 睡前 · 快速翻看</p>
+    </div>
+    <div class="flashcard" id="flashcardView" onclick="flipCard()">
+      <div class="fc-cat" id="fcCat">点击下方按钮开始</div>
+      <div class="fc-q" id="fcQ">👉</div>
+      <div class="fc-a" id="fcA"></div>
+    </div>
+    <div class="flex-between">
+      <button class="btn" onclick="prevCard()">◀ 上一个</button>
+      <button class="btn btn-primary" onclick="addFlashcard()">+ 添加卡片</button>
+      <button class="btn" onclick="nextCard()">下一个 ▶</button>
+    </div>
+    <div class="card mt-12">
+      <div class="card-title"><span class="emoji">📚</span>我的卡片库 (<span id="cardCount">0</span>)</div>
+      <div id="flashcardList"></div>
+    </div>
+  </div>
+
+  <!-- ====== 作息规划 ====== -->
+  <div class="page" id="page-schedule">
+    <div class="subject-header">
+      <h2>⏰ 作息规划表</h2>
+      <p>暑期全天时间表</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="emoji">📅</span>每日时间表</div>
+      <div id="scheduleList"></div>
+      <button class="btn btn-sm btn-block mt-8" onclick="showScheduleModal()">+ 添加时段</button>
+    </div>
+  </div>
+
+  <!-- ====== 情绪树洞 ====== -->
+  <div class="page" id="page-mood">
+    <div class="subject-header">
+      <h2>🌿 情绪树洞</h2>
+      <p>记录备考心情 · 释放压力</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="emoji">😊</span>今日心情</div>
+      <div class="mood-grid">
+        <div class="mood-item" data-mood="😊" onclick="selectMood(this)">😊<span>开心</span></div>
+        <div class="mood-item" data-mood="😌" onclick="selectMood(this)">😌<span>平静</span></div>
+        <div class="mood-item" data-mood="😰" onclick="selectMood(this)">😰<span>焦虑</span></div>
+        <div class="mood-item" data-mood="😢" onclick="selectMood(this)">😢<span>低落</span></div>
+        <div class="mood-item" data-mood="😤" onclick="selectMood(this)">😤<span>烦躁</span></div>
+        <div class="mood-item" data-mood="💪" onclick="selectMood(this)">💪<span>干劲</span></div>
+        <div class="mood-item" data-mood="😴" onclick="selectMood(this)">😴<span>疲惫</span></div>
+        <div class="mood-item" data-mood="🤔" onclick="selectMood(this)">🤔<span>迷茫</span></div>
+      </div>
+      <div class="form-group">
+        <textarea class="form-textarea" id="moodText" placeholder="写点什么... 今天的感受、遇到的困难、给自己的鼓励"></textarea>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="saveMood()">记录心情</button>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="emoji">📖</span>心情记录</div>
+      <div id="moodHistory"></div>
+    </div>
+  </div>
+
+  <!-- ====== 设置 ====== -->
+  <div class="page" id="page-settings">
+    <div class="subject-header">
+      <h2>⚙️ 设置</h2>
+      <p>个性化你的工作台</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="emoji">🎨</span>界面主题</div>
+      <div class="tag-selector">
+        <div class="ts-item active" data-theme="default" onclick="setTheme(this)">简约护眼</div>
+        <div class="ts-item" data-theme="paper" onclick="setTheme(this)">纸质复古</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="emoji">🏫</span>目标院校信息</div>
+      <div class="form-group">
+        <label class="form-label">院校名称</label>
+        <input class="form-input" id="setSchool" placeholder="中国药科大学">
+      </div>
+      <div class="form-group">
+        <label class="form-label">专业方向</label>
+        <input class="form-input" id="setMajor" placeholder="药物化学">
+      </div>
+      <div class="form-group">
+        <label class="form-label">初试日期</label>
+        <input class="form-input" id="setExamDate" type="date">
+      </div>
+      <div class="form-group">
+        <label class="form-label">分数线</label>
+        <input class="form-input" id="setScore" placeholder="如：300分">
+      </div>
+      <div class="form-group">
+        <label class="form-label">报录比</label>
+        <input class="form-input" id="setRatio" placeholder="如：3:1">
+      </div>
+      <button class="btn btn-primary btn-block" onclick="saveSchoolInfo()">保存</button>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="emoji">📚</span>自定义科目名称</div>
+      <p class="text-sm text-muted mb-8">可修改科目显示名称</p>
+      <div id="customSubjects"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="emoji">🔔</span>消息提醒</div>
+      <div class="flex-between" style="padding:8px 0">
+        <span>下午14:00刷题提醒</span>
+        <input type="checkbox" id="notifyReading" onchange="toggleNotify('reading',this.checked)" style="width:20px;height:20px;">
+      </div>
+      <div class="flex-between" style="padding:8px 0">
+        <span>每日计划提醒</span>
+        <input type="checkbox" id="notifyPlan" onchange="toggleNotify('plan',this.checked)" style="width:20px;height:20px;">
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="emoji">💾</span>数据管理</div>
+      <button class="btn btn-block mb-8" onclick="exportData()">导出全部数据</button>
+      <button class="btn btn-block mb-8" onclick="document.getElementById('importInput').click()">导入数据</button>
+      <input type="file" id="importInput" accept=".json" style="display:none" onchange="importData(event)">
+      <button class="btn btn-block" onclick="clearAllData()" style="color:var(--danger)">清空所有数据</button>
+    </div>
+    <div class="card" style="text-align:center">
+      <p class="text-sm text-muted">考研工作台 v1.0</p>
+      <p class="text-sm text-muted mt-8">为药学考研人打造 💜</p>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- ============ 底部导航 ============ -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-page="home" onclick="navTo('home')"><span class="nb-icon">🏠</span>首页</button>
+  <button class="nav-btn" data-page="plan" onclick="navTo('plan')"><span class="nb-icon">📋</span>计划</button>
+  <button class="nav-btn" data-page="english" onclick="navTo('english')"><span class="nb-icon">📖</span>英语</button>
+  <button class="nav-btn" data-page="major" onclick="navTo('major')"><span class="nb-icon">🧪</span>专业</button>
+  <button class="nav-btn" data-page="stats" onclick="navTo('stats')"><span class="nb-icon">📊</span>统计</button>
+</nav>
+
+<!-- ============ 番茄钟 ============ -->
+<div class="pomodoro-overlay" id="pomodoroOverlay">
+  <button class="pomodoro-close" onclick="closePomodoro()">✕</button>
+  <div class="pomodoro-circle">
+    <div class="progress" id="pomoProgress"></div>
+    <div class="pomodoro-time" id="pomoTime">25:00</div>
+    <div class="pomodoro-label" id="pomoLabel">专注学习</div>
+  </div>
+  <div class="pomodoro-controls">
+    <button class="pomodoro-btn" onclick="resetPomodoro()">↻</button>
+    <button class="pomodoro-btn primary" id="pomoPlayBtn" onclick="togglePomodoro()">▶</button>
+    <button class="pomodoro-btn" onclick="switchPomodoroMode()">⇄</button>
+  </div>
+</div>
+
+<!-- ============ AI助手 ============ -->
+<div class="ai-overlay" id="aiOverlay">
+  <div class="ai-panel">
+  <div class="ai-header">
+    <span style="font-size:20px">🤖</span>
+    <span class="ai-title">AI 助手</span>
+    <button class="ai-close" onclick="closeAI()">✕</button>
+  </div>
+  <div class="ai-messages" id="aiMessages">
+    <div class="ai-msg bot">你好！我是你的考研AI助手 🎓 有任何学习问题都可以问我，比如：<br>· 有机化学SN1和SN2有什么区别？<br>· 英语阅读怎么提高？<br>· 帮我制定今日学习计划</div>
+    <div class="ai-suggestions">
+      <button class="ai-sug" onclick="aiQuick('帮我制定今日学习计划')">制定今日计划</button>
+      <button class="ai-sug" onclick="aiQuick('有机化学SN1和SN2的区别')">SN1 vs SN2</button>
+      <button class="ai-sug" onclick="aiQuick('英语阅读技巧')">英语阅读技巧</button>
+      <button class="ai-sug" onclick="aiQuick('政治大题背诵方法')">政治背诵方法</button>
+    </div>
+  </div>
+  <div class="ai-input-bar">
+    <input class="ai-input" id="aiInput" placeholder="输入问题..." onkeypress="if(event.key==='Enter')sendAI()">
+    <button class="ai-send" onclick="sendAI()">➤</button>
+  </div>
+  </div>
+</div>
+
+<!-- ============ 通用弹窗 ============ -->
+<div class="modal-mask" id="modalMask">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<!-- ============ PDF阅读器 ============ -->
+<div class="pdf-viewer" id="pdfViewer">
+  <div class="pv-bar">
+    <button class="pv-close" onclick="closePDF()">✕</button>
+    <span class="pv-title" id="pvTitle">文件查看</span>
+  </div>
+  <iframe id="pvFrame" src=""></iframe>
+</div>
+
+<!-- ============ 添加任务按钮 ============ -->
+<button class="add-btn" onclick="showTaskModal()" id="addTaskBtn" style="display:none">+</button>
+
+</div><!-- /app -->
+
+<script>
+// ============ 数据层 ============
+var DB = {
+  get(key,def){try{var v=localStorage.getItem('ky_'+key);return v?JSON.parse(v):def;}catch(e){return def;}},
+  set(key,val){localStorage.setItem('ky_'+key,JSON.stringify(val));}
+};
+
+// 全局状态
+var state = {
+  currentPage:'home',
+  planTab:'todo',
+  currentCard:0,
+  pomodoro:{mode:'work',time:1500,running:false,timer:null,task:null},
+  calc:{running:false,score:0,wrong:0,timer:null,remain:60,question:'',answer:0,wrongList:[]},
+  selectedMood:'',
+  flashcardFlipped:false
+};
+
+// 导航结构
+var navStructure = [
+  {group:'主要',items:[
+    {id:'home',icon:'🏠',name:'首页·倒计时'},
+    {id:'plan',icon:'📋',name:'每日计划'},
+    {id:'pomodoro',icon:'🍅',name:'番茄计时'},
+  ]},
+  {group:'科目',collapsible:true,items:[
+    {id:'english',icon:'📖',name:'英语'},
+    {id:'politics',icon:'⭐',name:'政治'},
+    {id:'major',icon:'🧪',name:'专业课',sub:[
+      {id:'organic',icon:'⚗️',name:'有机化学'},
+      {id:'analytic',icon:'🔬',name:'分析化学'},
+      {id:'biochem',icon:'🧬',name:'生物化学'},
+    ]},
+  ]},
+  {group:'工具箱',collapsible:true,items:[
+    {id:'calc',icon:'🔢',name:'速算练习'},
+    {id:'dictate',icon:'✍️',name:'大题默写'},
+    {id:'wrong',icon:'❌',name:'错题本库'},
+    {id:'flashcard',icon:'🃏',name:'碎片速记'},
+    {id:'schedule',icon:'⏰',name:'作息规划'},
+    {id:'mood',icon:'🌿',name:'情绪树洞'},
+    {id:'info',icon:'📋',name:'考研信息'},
+    {id:'stats',icon:'📊',name:'统计看板'},
+    {id:'settings',icon:'⚙️',name:'设置'},
+  ]}
+];
+
+var pageTitles = {
+  home:'首页',plan:'每日计划',pomodoro:'番茄计时',
+  english:'英语',politics:'政治',major:'专业课',
+  organic:'有机化学',analytic:'分析化学',biochem:'生物化学',
+  calc:'速算练习',dictate:'大题默写',wrong:'错题本库',
+  flashcard:'碎片速记',schedule:'作息规划',mood:'情绪树洞',
+  info:'考研信息',stats:'统计看板',settings:'设置'
+};
+
+// ============ 初始化 ============
+function init(){
+  // 首次使用初始化默认数据
+  if(!DB.get('inited')){
+    DB.set('inited',true);
+    DB.set('schoolInfo',{name:'中国药科大学',major:'药物化学',examDate:'2026-12-19',score:'',ratio:''});
+    DB.set('wordGoal',150);
+    DB.set('wordRecord',{});
+    DB.set('tasks',[]);
+    DB.set('recurring',[]);
+    DB.set('notes',{});
+    DB.set('wrongBook',[]);
+    DB.set('flashcards',defaultFlashcards());
+    DB.set('dictate',defaultDictate());
+    DB.set('schedule',defaultSchedule());
+    DB.set('moodHistory',[]);
+    DB.set('studyTime',{});
+    DB.set('settings',{theme:'default',notifyReading:false,notifyPlan:true,customSubjects:{english:'英语',politics:'政治',major:'专业课'}});
+    DB.set('infoLinks',defaultInfoLinks());
+    DB.set('readings',[]);
+  }
+  renderDrawer();
+  renderHome();
+  renderPlan();
+  renderEnglish();
+  renderPolitics();
+  renderMajor();
+  renderOrganic();
+  renderAnalytic();
+  renderBiochem();
+  renderCalc();
+  renderDictate();
+  renderWrongBook();
+  renderFlashcard();
+  renderSchedule();
+  renderMood();
+  renderInfo();
+  renderStats();
+  renderSettings();
+  applyTheme();
+  checkRecurring();
+  navTo('home');
+  // 每秒更新倒计时
+  setInterval(updateCountdown,1000);
+}
+
+// ============ 默认数据 ============
+function defaultFlashcards(){
+  return [
+    {cat:'有机化学',q:'SN1反应的特点？',a:'单分子亲核取代，速率只与底物有关，生成碳正离子中间体，可能发生外消旋化'},
+    {cat:'有机化学',q:'酯化反应的机理类型？',a:'加成-消除机理，羧酸的羰基被亲核进攻，tetrahedral中间体后脱水'},
+    {cat:'分析化学',q:'酸碱滴定的突跃范围？',a:'化学计量点前后±0.1%误差范围内pH的急剧变化，选择指示剂的依据'},
+    {cat:'分析化学',q:'EDTA滴定的条件？',a:'需控制pH，使用金属指示剂，必要时加掩蔽剂消除干扰'},
+    {cat:'生物化学',q:'糖酵解的限速酶？',a:'己糖激酶、磷酸果糖激酶-1(PFK-1)、丙酮酸激酶'},
+    {cat:'生物化学',q:'三羧酸循环的限速酶？',a:'柠檬酸合酶、异柠檬酸脱氢酶、α-酮戊二酸脱氢酶复合体'},
+    {cat:'英语',q:'定语从句和同位语从句的区别？',a:'定语从句修饰先行词，同位语从句解释名词内容，that在后者中不充当成分'},
+    {cat:'政治',q:'认识的本质？',a:'主体在实践基础上对客体的能动反映，具有摹写性和创造性'}
+  ];
+}
+
+function defaultDictate(){
+  return [
+    {subject:'organic',q:'简述SN1和SN2反应的机理及立体化学特征。',a:'SN1：单分子，碳正离子中间体，外消旋化。SN2：双分子，构型翻转（Walden反转）。'},
+    {subject:'analytic',q:'简述酸碱滴定中指示剂的选择原则。',a:'指示剂变色范围应全部或部分落在滴定突跃范围内；强酸强碱滴定选酚酞或甲基橙；弱酸强碱选酚酞。'},
+    {subject:'biochem',q:'简述三羧酸循环的反应过程及生理意义。',a:'乙酰CoA+草酰乙酸→柠檬酸→异柠檬酸→α-酮戊二酸→琥珀酰CoA→琥珀酸→延胡索酸→苹果酸→草酰乙酸。意义：糖脂蛋白质最终氧化通路，提供能量。'},
+    {subject:'biochem',q:'简述DNA复制的基本过程。',a:'解旋→引物合成→链延长（前导链连续，后随链不连续）→切除引物→连接Okazaki片段→校对修复。'},
+    {subject:'politics',q:'简述实践在认识中的决定作用。',a:'实践是认识的来源、动力、目的和检验真理的唯一标准。'}
+  ];
+}
+
+function defaultSchedule(){
+  return [
+    {time:'07:00-07:30',task:'起床+早餐',type:'life'},
+    {time:'07:30-08:30',task:'背英语单词',type:'english'},
+    {time:'08:30-11:30',task:'专业课学习',type:'major'},
+    {time:'11:30-12:30',task:'午饭+休息',type:'life'},
+    {time:'12:30-13:30',task:'午休/碎片速记',type:'life'},
+    {time:'13:30-14:00',task:'政治知识点',type:'politics'},
+    {time:'14:00-16:00',task:'英语真题阅读',type:'english'},
+    {time:'16:00-17:30',task:'专业课刷题',type:'major'},
+    {time:'17:30-18:30',task:'晚饭+散步',type:'life'},
+    {time:'18:30-20:30',task:'专业课背诵',type:'major'},
+    {time:'20:30-22:00',task:'政治大题/复盘',type:'politics'},
+    {time:'22:00-22:30',task:'当日复盘+计划',type:'life'},
+  ];
+}
+
+function defaultInfoLinks(){
+  return [
+    {title:'研招网（官方）',url:'https://yz.chsi.com.cn/',desc:'官方报名、调剂、信息查询'},
+    {title:'中国教育在线考研',url:'https://kaoyan.eol.cn/',desc:'考研资讯、院校库、分数线'},
+    {title:'中国药科大学研究生院',url:'https://yjsy.cpu.edu.cn/',desc:'招生简章、专业目录'},
+    {title:'考研帮',url:'https://www.kaoyan.com/',desc:'经验贴、资料分享'},
+  ];
+}
+
+// ============ 导航 ============
+function renderDrawer(){
+  var html='';
+  navStructure.forEach(function(g){
+    html+='<div class="nav-group">';
+    html+='<div class="nav-group-title" '+(g.collapsible?'onclick="toggleSubnav(this)" style="cursor:pointer"':'')+'>'+g.group+(g.collapsible?' ▾':'')+'</div>';
+    g.items.forEach(function(item){
+      html+='<div class="nav-item" onclick="navTo(\''+item.id+'\')">';
+      html+='<span class="nav-icon">'+item.icon+'</span><span>'+item.name+'</span>';
+      if(item.sub) html+='<span class="nav-arrow">▾</span>';
+      html+='</div>';
+      if(item.sub){
+        html+='<div class="subnav">';
+        item.sub.forEach(function(s){
+          html+='<div class="nav-item" onclick="navTo(\''+s.id+'\')"><span class="nav-icon">'+s.icon+'</span><span>'+s.name+'</span></div>';
+        });
+        html+='</div>';
+      }
+    });
+    html+='</div>';
+  });
+  document.getElementById('drawerNav').innerHTML=html;
+}
+
+function toggleSubnav(el){
+  var next=el.nextElementSibling;
+  while(next && !next.classList.contains('nav-group')){
+    if(next.classList.contains('subnav')){next.classList.toggle('open');break;}
+    next=next.nextElementSibling;
+  }
+}
+
+function toggleDrawer(){
+  document.getElementById('drawer').classList.toggle('open');
+  document.getElementById('drawerMask').classList.toggle('open');
+}
+
+document.getElementById('drawerMask').addEventListener('click',toggleDrawer);
+
+function navTo(page){
+  state.currentPage=page;
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  var pg=document.getElementById('page-'+page);
+  if(pg) pg.classList.add('active');
+  document.getElementById('topbarTitle').textContent=pageTitles[page]||'';
+  // 更新侧边栏导航激活状态
+  document.querySelectorAll('.drawer .nav-item').forEach(function(n){
+    var onclick=n.getAttribute('onclick')||'';
+    n.classList.toggle('active',onclick.indexOf("'"+page+"'")>=0);
+  });
+  // 显示/隐藏添加按钮
+  document.getElementById('addTaskBtn').style.display=(page==='plan')?'flex':'none';
+  // 小屏下关闭抽屉
+  closeDrawer();
+  document.getElementById('main').scrollTop=0;
+  if(page==='pomodoro'){openPomodoro();}
+  // 刷新页面数据
+  if(page==='home') renderHome();
+  if(page==='plan') renderPlan();
+  if(page==='stats') renderStats();
+}
+
+function closeDrawer(){
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('drawerMask').classList.remove('open');
+}
+
+// ============ 首页 ============
+function renderHome(){
+  var school=DB.get('schoolInfo');
+  if(school.score||school.ratio){
+    document.getElementById('schoolSubText').textContent=(school.score?'分数线:'+school.score+' ':'')+(school.ratio?'报录比:'+school.ratio:'');
+  }
+  updateCountdown();
+  renderStageGrid();
+  renderDailyQuote();
+  renderTodayStats();
+  renderWeekChart('weekChart');
+}
+
+function updateCountdown(){
+  var school=DB.get('schoolInfo');
+  var examDate=school.examDate||'2026-12-19';
+  var now=new Date();
+  var exam=new Date(examDate+' 09:00:00');
+  var diff=Math.ceil((exam-now)/(1000*60*60*24));
+  document.getElementById('mainCountdown').textContent=diff>0?diff:0;
+  document.getElementById('countdownTarget').textContent=examDate;
+  var examStr=exam.getFullYear()+'年'+(exam.getMonth()+1)+'月'+exam.getDate()+'日';
+  document.getElementById('examDateFull').textContent=diff>0?'还有'+diff+'天，加油！ 💪':'考试已开始，祝好运！';
+}
+
+function renderStageGrid(){
+  var now=new Date();
+  var stages=[
+    {name:'暑假黄金期',date:'2026-08-31'},
+    {name:'强化阶段',date:'2026-09-30'},
+    {name:'冲刺阶段',date:'2026-11-30'},
+    {name:'初试',date:'2026-12-19'},
+  ];
+  var html='';
+  stages.forEach(function(s){
+    var d=new Date(s.date);
+    var diff=Math.ceil((d-now)/(1000*60*60*24));
+    html+='<div class="stage-card"><div class="s-name">'+s.name+'</div><div class="s-days">'+(diff>0?diff:0)+'</div></div>';
+  });
+  document.getElementById('stageGrid').innerHTML=html;
+}
+
+var quotes=[
+  '考研是一场孤独的旅行，但终点有光 ✨',
+  '今天的努力，是明天的底气 💪',
+  '不要在该奋斗的年纪选择安逸 📖',
+  '你背不下去的书，总有人能背下去 📚',
+  '坚持下去，让质疑你的人刮目相看 🔥',
+  '每一次想放弃的时候，再坚持一下 ⭐',
+  '今日事今日毕，不负韶华不负己 🌟',
+  '慢慢来，比较快 🐢',
+  '星光不问赶路人，时光不负有心人 🌙',
+  '所有的闪闪发光，都来自默默积累 ✨',
+];
+function renderDailyQuote(){
+  var day=Math.floor(Date.now()/(1000*60*60*24));
+  document.getElementById('dailyQuote').textContent=quotes[day%quotes.length];
+}
+
+function renderTodayStats(){
+  var today=getToday();
+  var studyTime=DB.get('studyTime',{});
+  var todayMin=studyTime[today]||0;
+  var tasks=DB.get('tasks',[]);
+  var todayTasks=tasks.filter(function(t){return t.date===today;});
+  var doneCnt=todayTasks.filter(function(t){return t.done;}).length;
+  var rate=todayTasks.length?Math.round(doneCnt/todayTasks.length*100):0;
+  var wordRecord=DB.get('wordRecord',{});
+  var todayWords=wordRecord[today]?wordRecord[today].total:0;
+  document.getElementById('todayMinutes').textContent=todayMin;
+  document.getElementById('todayRate').textContent=rate+'%';
+  document.getElementById('todayWords').textContent=todayWords;
+}
+
+function renderWeekChart(elId){
+  var studyTime=DB.get('studyTime',{});
+  var html='';
+  var labels=['一','二','三','四','五','六','日'];
+  for(var i=6;i>=0;i--){
+    var d=new Date();
+    d.setDate(d.getDate()-i);
+    var key=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+    var min=studyTime[key]||0;
+    var h=Math.max(4,Math.min(120,min/2));
+    var dayName=labels[(d.getDay()+6)%7];
+    html+='<div style="flex:1;text-align:center"><div class="chart-bar" style="height:'+h+'px" title="'+min+'分钟"></div><div class="chart-bar-label">'+dayName+'</div></div>';
+  }
+  document.getElementById(elId).innerHTML=html;
+}
+
+function getToday(){
+  var d=new Date();
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+}
+function pad(n){return n<10?'0'+n:n;}
+
+// ============ 每日计划 ============
+function renderPlan(){
+  checkRecurring();
+  var tasks=DB.get('tasks',[]);
+  var today=getToday();
+  var todayTasks=tasks.filter(function(t){return t.date===today;});
+  var todo=todayTasks.filter(function(t){return !t.done && !t.overdue;});
+  var done=todayTasks.filter(function(t){return t.done;});
+  var overdue=todayTasks.filter(function(t){return !t.done && t.overdue;});
+  document.getElementById('cntTodo').textContent=todo.length;
+  document.getElementById('cntDone').textContent=done.length;
+  document.getElementById('cntOverdue').textContent=overdue.length;
+  var list=state.planTab==='todo'?todo:state.planTab==='done'?done:overdue;
+  var html='';
+  if(!list.length){html='<div class="empty"><span class="emoji">📭</span>暂无任务</div>';}
+  list.forEach(function(t){
+    var tagClass=t.subject||'';
+    html+='<div class="task-item'+(t.done?' done':'')+'">';
+    html+=`<div class="task-check${t.done?' done':''}" onclick="toggleTask(${t.id})">${t.done?'✓':''}</div>`;
+    html+='<div class="task-body">';
+    html+='<div class="task-name">'+esc(t.name)+'</div>';
+    html+='<div class="task-meta">';
+    if(t.subject) html+='<span class="task-tag '+tagClass+'">'+(t.subject==='english'?'英语':t.subject==='politics'?'政治':'专业课')+'</span>';
+    if(t.duration) html+='<span class="task-time">🍅 '+t.duration+'min</span>';
+    html+='</div>';
+    if(t.note) html+='<div class="task-note">📝 '+esc(t.note)+'</div>';
+    html+=`<div class="task-meta" style="margin-top:6px"><button class="btn btn-sm" onclick="startPomodoroForTask(${t.id})">🍅 番茄钟</button>`;
+    html+=`<button class="btn btn-sm" onclick="addTaskNote(${t.id})">📝 备注</button>`;
+    html+=`<button class="btn btn-sm" onclick="delTask(${t.id})" style="color:var(--danger)">🗑</button></div>`;
+    html+='</div></div>';
+  });
+  document.getElementById('taskList').innerHTML=html;
+  // 固定任务
+  var recurring=DB.get('recurring',[]);
+  var rh='';
+  recurring.forEach(function(r,i){
+    rh+=`<div class="task-item"><div class="task-check" style="border-color:var(--text3)">🔁</div><div class="task-body"><div class="task-name">${esc(r.name)}</div><div class="task-meta"><span class="task-tag ${(r.subject||'')}">${r.subject==='english'?'英语':r.subject==='politics'?'政治':'专业课'}</span></div><button class="btn btn-sm" onclick="delRecurring(${i})" style="color:var(--danger);margin-top:4px">删除</button></div></div>`;
+  });
+  document.getElementById('recurringList').innerHTML=rh||'<p class="text-sm text-muted">暂无固定任务</p>';
+}
+
+function switchPlanTab(tab){
+  state.planTab=tab;
+  document.querySelectorAll('.plan-tab').forEach(function(t){t.classList.toggle('active',t.dataset.tab===tab);});
+  renderPlan();
+}
+
+function showTaskModal(){
+  var html='<div class="modal-header"><h3>添加任务</h3><button class="modal-close" onclick="closeModal()">✕</button></div>';
+  html+='<div class="form-group"><label class="form-label">任务名称</label><input class="form-input" id="taskName" placeholder="如：背单词List 5"></div>';
+  html+='<div class="form-group"><label class="form-label">科目</label><select class="form-select" id="taskSubject"><option value="">无</option><option value="english">英语</option><option value="politics">政治</option><option value="major">专业课</option></select></div>';
+  html+='<div class="form-group"><label class="form-label">预计时长(分钟)</label><input class="form-input" id="taskDuration" type="number" placeholder="如：30" value="25"></div>';
+  html+='<div class="form-group"><label class="form-label">备注</label><textarea class="form-textarea" id="taskNote" placeholder="学习心得、错题页码等"></textarea></div>';
+  html+='<button class="btn btn-primary btn-block" onclick="addTask()">添加任务</button>';
+  showModal(html);
+}
+
+function addTask(){
+  var name=document.getElementById('taskName').value.trim();
+  if(!name) return;
+  var tasks=DB.get('tasks',[]);
+  tasks.push({
+    id:Date.now(),name:name,
+    subject:document.getElementById('taskSubject').value,
+    duration:parseInt(document.getElementById('taskDuration').value)||25,
+    note:document.getElementById('taskNote').value.trim(),
+    date:getToday(),done:false,overdue:false
+  });
+  DB.set('tasks',tasks);
+  closeModal();
+  renderPlan();
+  renderHome();
+}
+
+function toggleTask(id){
+  var tasks=DB.get('tasks',[]);
+  var t=tasks.find(function(x){return x.id===id;});
+  if(t){
+    t.done=!t.done;
+    if(t.done && t.subject){
+      var studyTime=DB.get('studyTime',{});
+      studyTime[getToday()]=(studyTime[getToday()]||0)+(t.duration||25);
+      DB.set('studyTime',studyTime);
+    }
+    DB.set('tasks',tasks);
+    renderPlan();
+    renderHome();
+  }
+}
+
+function delTask(id){
+  if(!confirm('删除此任务？')) return;
+  var tasks=DB.get('tasks',[]).filter(function(t){return t.id!==id;});
+  DB.set('tasks',tasks);
+  renderPlan();
+}
+
+function addTaskNote(id){
+  var tasks=DB.get('tasks',[]);
+  var t=tasks.find(function(x){return x.id===id;});
+  if(!t) return;
+  var note=prompt('记录学习心得/错题页码：',t.note||'');
+  if(note!==null){t.note=note;DB.set('tasks',tasks);renderPlan();}
+}
+
+function startPomodoroForTask(id){
+  var tasks=DB.get('tasks',[]);
+  var t=tasks.find(function(x){return x.id===id;});
+  if(t) state.pomodoro.task=t;
+  navTo('pomodoro');
+}
+
+function showRecurringModal(){
+  var html='<div class="modal-header"><h3>添加固定任务</h3><button class="modal-close" onclick="closeModal()">✕</button></div>';
+  html+='<p class="text-sm text-muted mb-8">每日自动生成，如：背单词、刷题、复盘</p>';
+  html+='<div class="form-group"><label class="form-label">任务名称</label><input class="form-input" id="rcName" placeholder="如：背单词150个"></div>';
+  html+='<div class="form-group"><label class="form-label">科目</label><select class="form-select" id="rcSubject"><option value="">无</option><option value="english">英语</option><option value="politics">政治</option><option value="major">专业课</option></select></div>';
+  html+='<div class="form-group"><label class="form-label">时长(分钟)</label><input class="form-input" id="rcDuration" type="number" value="25"></div>';
+  html+='<button class="btn btn-primary btn-block" onclick="addRecurring()">添加</button>';
+  showModal(html);
+}
+
+function addRecurring(){
+  var name=document.getElementById('rcName').value.trim();
+  if(!name) return;
+  var recurring=DB.get('recurring',[]);
+  recurring.push({name:name,subject:document.getElementById('rcSubject').value,duration:parseInt(document.getElementById('rcDuration').value)||25});
+  DB.set('recurring',recurring);
+  closeModal();
+  checkRecurring();
+  renderPlan();
+}
+
+function delRecurring(i){
+  var recurring=DB.get('recurring',[]);
+  recurring.splice(i,1);
+  DB.set('recurring',recurring);
+  renderPlan();
+}
+
+function checkRecurring(){
+  var recurring=DB.get('recurring',[]);
+  var tasks=DB.get('tasks',[]);
+  var today=getToday();
+  var todayTaskNames=tasks.filter(function(t){return t.date===today;}).map(function(t){return t.name;});
+  recurring.forEach(function(r){
+    if(todayTaskNames.indexOf(r.name)===-1){
+      tasks.push({id:Date.now()+Math.random(),name:r.name,subject:r.subject,duration:r.duration,date:today,done:false,overdue:false});
+    }
+  });
+  DB.set('tasks',tasks);
+}
+
+// ============ 英语模块 ============
+function renderEnglish(){
+  var wr=DB.get('wordRecord',{});
+  var today=getToday();
+  var todayRec=wr[today]||{new:0,review:0,total:0};
+  document.getElementById('wordNew').textContent=todayRec.new||0;
+  document.getElementById('wordReview').textContent=todayRec.review||0;
+  var total=0;for(var k in wr){total+=(wr[k].total||0);}
+  document.getElementById('wordTotal').textContent=total;
+  document.getElementById('wordGoal').textContent=DB.get('wordGoal',150);
+  // 真题阅读列表
+  var readings=DB.get('readings',[]);
+  var rh='';
+  readings.forEach(function(r,i){
+    rh+=`<div class="info-item"><div class="ii-title">${esc(r.year)} ${esc(r.title)}</div><div class="ii-content">${esc(r.note||'')}</div><button class="btn btn-sm" onclick="delReading(${i})" style="color:var(--danger);margin-top:4px">删除</button></div>`;
+  });
+  document.getElementById('readingList').innerHTML=rh||'<p class="text-sm text-muted">暂无真题复盘</p>';
+  // 阶段规划
+  var phases=[
+    {month:'7-8月',title:'一刷真题',desc:'逐篇精读+作文模板'},
+    {month:'9-10月',title:'二刷真题',desc:'小三门+3次模考'},
+    {month:'11-12月',title:'限时训练',desc:'整套卷+2次模考'},
+  ];
+  var ph='';
+  phases.forEach(function(p){ph+='<div class="phase-item"><div class="ph-month">'+p.month+'</div><div class="ph-title">'+p.title+'</div><div class="ph-desc">'+p.desc+'</div></div>';});
+  document.getElementById('englishPhases').innerHTML=ph;
+  renderNotes('english','engNotes');
+  renderFiles('english','engFileList');
+}
+
+function showWordModal(){
+  var html='<div class="modal-header"><h3>设置每日背词量</h3><button class="modal-close" onclick="closeModal()">✕</button></div>';
+  html+='<div class="form-group"><label class="form-label">每日新词目标</label><input class="form-input" id="wordGoalInput" type="number" value="'+DB.get('wordGoal',150)+'"></div>';
+  html+='<button class="btn btn-primary btn-block" onclick="saveWordGoal()">保存</button>';
+  showModal(html);
+}
+function saveWordGoal(){DB.set('wordGoal',parseInt(document.getElementById('wordGoalInput').value)||150);closeModal();renderEnglish();}
+
+function recordWords(){
+  var html='<div class="modal-header"><h3>记录背单词</h3><button class="modal-close" onclick="closeModal()">✕</button></div>';
+  html+='<div class="form-group"><label class="form-label">新词数</label><input class="form-input" id="recNew" type="number" value="0"></div>';
+  html+='<div class="form-group"><label class="form-label">复习词数</label><input class="form-input" id="recReview" type="number" value="0"></div>';
+  html+='<button class="btn btn-primary btn-block" onclick="saveWordRecord()">记录</button>';
+  showModal(html);
+}
+function saveWordRecord(){
+  var n=parseInt(document.getElementById('recNew').value)||0;
+  var r=parseInt(document.getElementById('recReview').value)||0;
+  var wr=DB.get('wordRecord',{});
+  var today=getToday();
+  if(!wr[today]) wr[today]={new:0,review:0,total:0};
+  wr[today].new+=n;wr[today].review+=r;wr[today].total+=n+r;
+  DB.set('wordRecord',wr);
+  closeModal();
+  renderEnglish();
+  renderHome();
+}
+
+function showReadingModal(){
+  var html='<div class="modal-header"><h3>添加真题复盘</h3><button class="modal-close" onclick="closeModal()">✕</button></div>';
+  html+='<div class="form-group"><label class="form-label">年份/题号</label><input class="form-input" id="rdYear" placeholder="如：2024年 Text 1"></div>';
+  html+='<div class="form-group"><label class="form-label">标题</label><input class="form-input" id="rdTitle" placeholder="文章主题"></div>';
+  html+='<div class="form-group"><label class="form-label">复盘笔记</label><textarea class="form-textarea" id="rdNote" placeholder="生词、长难句、错题原因"></textarea></div>';
+  html+='<button class="btn btn-primary btn-block" onclick="addReading()">添加</button>';
+  showModal(html);
+}
+function addReading(){
+  var readings=DB.get('readings',[]);
+  readings.push({year:document.getElementById('rdYear').value,title:document.getElementById('rdTitle').value,note:document.getElementById('rdNote').value});
+  DB.set('readings',readings);
+  closeModal();
+  renderEnglish();
+}
+function delReading(i){if(confirm('删除？')){var r=DB.get('readings',[]);r.splice(i,1);DB.set('readings',r);renderEnglish();}}
+
+// ============ 政治模块 ============
+function renderPolitics(){
+  var phases=[
+    {month:'7-8月',title:'强化阶段',desc:'徐涛/腿姐视频'},
+    {month:'9-10月',title:'刷题阶段',desc:'肖1000+背诵'},
+    {month:'11-12月',title:'押题阶段',desc:'肖八肖四'},
+  ];
+  var ph='';
+  phases.forEach(function(p){ph+='<div class="phase-item"><div class="ph-month">'+p.month+'</div><div class="ph-title">'+p.title+'</div><div class="ph-desc">'+p.desc+'</div></div>';});
+  document.getElementById('politicsPhases').innerHTML=ph;
+  renderNotes('politics-mindmap','politicsMindmap');
+  renderNotes('politics-wrong','politicsWrong');
+  renderNotes('politics-recite','politicsRecite');
+  renderFiles('politics','polFileList');
+}
+
+// ============ 专业课 ============
+function renderMajor(){
+  renderNotes('major-school','majorSchool');
+  renderFiles('major','majorFileList');
+}
+
+// ============ 有机化学 ============
+var organicReactions=[
+  '烷烃和环烷烃反应','烯烃反应','炔烃和二烯烃反应','芳烃反应',
+  '卤代烃反应','醇和酚反应','醚和环氧化物反应','羟基化合物反应',
+  '羧酸和取代羧酸反应','羧酸衍生物反应','有机含氮化合物反应','杂环化合物反应',
+  '糖类反应'
+];
+var organicMechanisms=[
+  '取代反应','加成反应','消除反应','重排反应',
+  '自由基反应','亲核取代','亲电加成','亲核加成'
+];
+
+function renderOrganic(){
+  var html='';
+  organicReactions.forEach(function(r){
+    html+='<div class="reaction-btn" onclick="showReactionDetail(\''+r+'\')">'+r+'</div>';
+  });
+  document.getElementById('organicReactions').innerHTML=html;
+  var mh='';
+  organicMechanisms.forEach(function(m){
+    mh+='<div class="reaction-btn" onclick="showReactionDetail(\''+m+'\')">'+m+'</div>';
+  });
+  document.getElementById('organicMechanisms').innerHTML=mh;
+  renderNotes('organic-synthesis','organicSynthesis');
+  renderFiles('organic','orgFileList');
+}
+
+function showReactionDetail(name){
+  var frameworks={
+    '烷烃和环烷烃反应':'自由基卤代（Cl2/hv）、氧化燃烧、裂解反应\n环烷烃：小环开环加成（H2/Ni），取代反应',
+    '烯烃反应':'催化加氢、亲电加成（HX、X2、H2O）、硼氢化氧化、环氧化、氧化裂解（O3）、聚合反应、α-H卤代',
+    '炔烃和二烯烃反应':'端基炔酸性（NaNH2）、加成（HX、X2、H2）、水合（Hg2+催化）、Diels-Alder反应、共轭加成',
+    '芳烃反应':'亲电取代（卤代、硝化、磺化、F-C烷基化/酰基化）、侧链氧化、加成反应、定位效应规律',
+    '卤代烃反应':'SN1/SN2取代、E1/E2消除、与金属反应（Mg、Li）、偶联反应',
+    '醇和酚反应':'酸性、取代（HX、PX3）、脱水消除、氧化（PCC、KMnO4）、酯化\n酚：酸性、显色、亲电取代、氧化',
+    '醚和环氧化物反应':'钅羊盐生成、醚键断裂（HI）、环氧化合物开环（酸/碱催化）',
+    '羟基化合物反应':'氧化反应、脱水反应、分子间/内脱水成醚/环',
+    '羧酸和取代羧酸反应':'酸性、酯化、脱羧、还原（LiAlH4）、α-H卤代（HVZ）、羟基酸脱水/氧化',
+    '羧酸衍生物反应':'水解、醇解、氨解、还原、Claisen缩合、酰胺Hofmann降解',
+    '有机含氮化合物反应':'硝基还原、胺的碱性、烷基化/酰基化、重氮盐反应、偶联反应',
+    '杂环化合物反应':'五元杂环（呋喃/吡咯/噻吩）亲电取代、六元杂环（吡啶）碱性/亲核取代',
+    '糖类反应':'变旋光、成苷反应、氧化（Tollens/Benedict）、还原、发酵、成脎反应',
+    '取代反应':'自由基取代、亲核取代（SN1/SN2）、亲电取代',
+    '加成反应':'亲电加成、亲核加成、自由基加成、环加成',
+    '消除反应':'E1、E2、E1cb，Zaitsev规则 vs Hofmann产物',
+    '重排反应':'Wagner-Meerwein、Pinacol、Beckmann、Hofmann、Baeyer-Villiger',
+    '自由基反应':'链引发、链传递、链终止，自由基稳定性',
+    '亲核取代':'SN1：碳正离子，外消旋化；SN2：构型翻转，Walden反转',
+    '亲电加成':'Markovnikov规则，反Markovnikov（过氧化物效应）',
+    '亲核加成':'醛酮+HCN/NaHSO3/RMgX/ROH，羧酸衍生物加成-消除'
+  };
+  var content=frameworks[name]||('点击查看「'+name+'」的详细框架\n\n你可以在此记录学习笔记：');
+  var html='<div class="modal-header"><h3>'+name+'</h3><button class="modal-close" onclick="closeModal()">✕</button></div>';
+  html+='<div class="dictate-a" style="white-space:pre-wrap;font-size:13px;line-height:1.8">'+esc(content)+'</div>';
+  html+='<div class="form-group mt-12"><label class="form-label">补充笔记</label><textarea class="form-textarea" id="rxNote" placeholder="记录你的学习笔记...">'+esc(DB.get('notes',{})['organic-rx-'+name]||'')+'</textarea></div>';
+  html+='<button class="btn btn-primary btn-block" onclick="saveReactionNote(\''+name+'\')">保存笔记</button>';
+  showModal(html);
+}
+function saveReactionNote(name){
+  var notes=DB.get('notes',{});
+  notes['organic-rx-'+name]=document.getElementById('rxNote').value;
+  DB.set('notes',notes);
+  closeModal();
+}
+
+// ============ 分析化学 ============
+var analyticTitrations=['酸碱滴定','配位滴定','氧化还原滴定','沉淀滴定'];
+var analyticSpectroscopy=['紫外可见分光光度法','分子发光分析法','红外吸收光谱法','核磁共振光谱法','质谱法','原子光谱分析法'];
+var analyticChromato=['经典液相色谱','气相色谱','高效液相色谱'];
+
+function renderAnalytic(){
+  function mk(arr,id){
+    var h='';
+    arr.forEach(function(t){h+='<div class="reaction-btn" onclick="showAnalyticDetail(\''+t+'\')">'+t+'</div>';});
+    document.getElementById(id).innerHTML=h;
+  }
+  mk(analyticTitrations,'analyticTitrations');
+  mk(analyticSpectroscopy,'analyticSpectroscopy');
+  mk(analyticChromato,'analyticChromato');
+  renderNotes('analytic-exp','analyticExp');
+  renderFiles('analytic','anaFileList');
+}
+
+function showAnalyticDetail(name){
+  var data={
+    '酸碱滴定':'强酸强碱滴定突跃大、弱酸弱碱突跃小\n指示剂选择：变色范围落在突跃范围内\n酸碱标准溶液配制与标定',
+    '配位滴定':'EDTA与金属离子1:1络合\n条件稳定常数、金属指示剂（EBT、XO）\n掩蔽与解蔽、滴定方式',
+    '氧化还原滴定':'高锰酸钾法、重铬酸钾法、碘量法\n条件电位、反应速率、指示剂',
+    '沉淀滴定':'莫尔法（K2CrO4指示剂）、佛尔哈德法（Fe3+指示剂）、法扬司法（吸附指示剂）',
+    '紫外可见分光光度法':'Lambert-Beer定律、吸光度、摩尔吸光系数\n单组分/多组分定量、显色反应条件',
+    '分子发光分析法':'荧光/磷光发射、Stokes位移、荧光量子产率\n荧光定量分析、荧光猝灭',
+    '红外吸收光谱法':'分子振动能级跃迁、特征吸收峰\n官能团区与指纹区、谱图解析',
+    '核磁共振光谱法':'化学位移、积分面积、偶合裂分\n1H NMR和13C NMR谱图解析',
+    '质谱法':'分子离子峰、同位素峰、碎片离子\n分子量测定、结构推断',
+    '原子光谱分析法':'原子吸收（AAS）、原子发射（AES）\n共振线、特征谱线、定量方法',
+    '经典液相色谱':'柱色谱、薄层色谱（TLC）、纸色谱\n比移值Rf、分配系数',
+    '气相色谱':'GC原理、固定相/流动相、保留时间\n检测器：TCD、FID、ECD\n定性定量分析',
+    '高效液相色谱':'HPLC原理、反相色谱、梯度洗脱\n检测器：UV、荧光、MS\n应用广泛'
+  };
+  var content=data[name]||'详细内容待补充';
+  var html='<div class="modal-header"><h3>'+name+'</h3><button class="modal-close" onclick="closeModal()">✕</button></div>';
+  html+='<div class="dictate-a" style="white-space:pre-wrap;font-size:13px;line-height:1.8">'+esc(content)+'</div>';
+  html+='<div class="form-group mt-12"><label class="form-label">补充笔记</label><textarea class="form-textarea" id="anNote" placeholder="记录笔记...">'+esc(DB.get('notes',{})['analytic-'+name]||'')+'</textarea></div>';
+  html+='<button class="btn btn-primary btn-block" onclick="saveAnalyticNote(\''+name+'\')">保存</button>';
+  showModal(html);
+}
+function saveAnalyticNote(name){var notes=DB.get('notes',{});notes['analytic-'+name]=document.getElementById('anNote').value;DB.set('notes',notes);closeModal();}
+
+// ============ 生物化学 ============
+var biochemStatic=['蛋白质化学','核酸化学','糖化学','脂类化学','酶化学','维生素与辅酶'];
+var biochemDynamic=['糖代谢','脂代谢','氨基酸代谢','核苷酸代谢','生物氧化','TCA循环'];
+var biochemMol=['DNA复制','转录','翻译','基因表达调控','DNA损伤修复','重组DNA技术'];
+
+function renderBiochem(){
+  function mk(arr,id){
+    var h='';
+    arr.forEach(function(t){h+='<div class="reaction-btn" onclick="showBiochemDetail(\''+t+'\')">'+t+'</div>';});
+    document.getElementById(id).innerHTML=h;
+  }
+  mk(biochemStatic,'biochemStatic');
+  mk(biochemDynamic,'biochemDynamic');
+  mk(biochemMol,'biochemMol');
+  renderFiles('biochem','bioFileList');
+}
+
+function showBiochemDetail(name){
+  var data={
+    '蛋白质化学':'氨基酸分类（必需/非必需）、等电点、肽键\n蛋白质结构（一级~四级）、变性复性\n两性电离、胶体性质、沉淀反应、颜色反应',
+    '核酸化学':'核苷酸组成（碱基+戊糖+磷酸）、DNA/RNA区别\nDNA双螺旋结构（Watson-Crick模型）\nTm值、增色效应、核酸变性复性',
+    '糖化学':'单糖（葡萄糖/果糖/核糖）、变旋光\n寡糖（蔗糖/麦芽糖/乳糖）、多糖（淀粉/糖原/纤维素）\n糖苷键类型、还原性/非还原性',
+    '脂类化学':'脂肪酸分类、甘油三酯结构\n磷脂（甘油磷脂/鞘磷脂）、胆固醇\n必需脂肪酸、皂化值、碘值',
+    '酶化学':'酶的分类（氧化还原酶/转移酶/水解酶等）\n辅酶/辅基、活性中心、别构调节\n米氏方程、Km意义、抑制剂类型',
+    '维生素与辅酶':'水溶性（B族/C）和脂溶性（A/D/E/K）\nB1-TPP、B2-FAD/FMN、B3-NAD+/NADP+\nB5-CoA、B6-PLP、B12-钴胺素辅酶',
+    '糖代谢':'糖酵解（EMP）、糖异生、磷酸戊糖途径\nTCA循环、糖原合成/分解、糖醛酸途径\n限速酶：己糖激酶、PFK-1、丙酮酸激酶',
+    '脂代谢':'脂肪酸β-氧化、脂肪酸合成\n酮体生成利用、胆固醇合成、甘油磷脂代谢\n肉碱穿梭、柠檬酸-丙酮酸循环',
+    '氨基酸代谢':'脱氨基（氧化/转氨/联合脱氨）、脱羧基\n氨的代谢（尿素循环）、一碳单位\n必需氨基酸、支链氨基酸代谢',
+    '核苷酸代谢':'嘌呤/嘧啶合成（从头/补救途径）\n分解代谢、尿酸生成\n抗代谢物：MTX、5-FU、6-MP',
+    '生物氧化':'呼吸链（复合物I-IV）、氧化磷酸化\nATP合成、P/O比、解偶联剂\nNADH/NADPH的作用',
+    'TCA循环':'乙酰CoA+草酰乙酸→柠檬酸→异柠檬酸→α-酮戊二酸→琥珀酰CoA→琥珀酸→延胡索酸→苹果酸→草酰乙酸\n3次限速酶、生成3NADH+1FADH2+1GTP',
+    'DNA复制':'半保留复制、DNA聚合酶（I/II/III）\n前导链/后随链、Okazaki片段\n引物酶、解旋酶、连接酶、校对修复',
+    '转录':'RNA聚合酶、启动子、转录因子\n转录起始/延伸/终止\nmRNA加工：5\'帽、3\'polyA、剪接',
+    '翻译':'密码子、tRNA、核糖体\n起始/延伸/终止因子\n翻译后加工：折叠、修饰、定位',
+    '基因表达调控':'原核：乳糖操纵子、色氨酸操纵子\n真核：转录因子、表观遗传（甲基化/乙酰化）\nmiRNA、转录水平/翻译水平调控',
+    'DNA损伤修复':'光复活修复、切除修复（BER/NER）\n重组修复、SOS修复\n突变类型：点突变/插入/缺失',
+    '重组DNA技术':'限制性内切酶、载体（质粒/噬菌体）\nPCR技术、分子克隆\n基因文库、DNA测序、CRISPR-Cas9'
+  };
+  var content=data[name]||'详细内容待补充';
+  var html='<div class="modal-header"><h3>'+name+'</h3><button class="modal-close" onclick="closeModal()">✕</button></div>';
+  html+='<div class="dictate-a" style="white-space:pre-wrap;font-size:13px;line-height:1.8">'+esc(content)+'</div>';
+  html+='<div class="form-group mt-12"><label class="form-label">补充笔记</label><textarea class="form-textarea" id="bioNote" placeholder="记录笔记...">'+esc(DB.get('notes',{})['biochem-'+name]||'')+'</textarea></div>';
+  html+='<button class="btn btn-primary btn-block" onclick="saveBiochemNote(\''+name+'\')">保存</button>';
+  showModal(html);
+}
+function saveBiochemNote(name){var notes=DB.get('notes',{});notes['biochem-'+name]=document.getElementById('bioNote').value;DB.set('notes',notes);closeModal();}
+
+// ============ 笔记通用 ============
+function renderNotes(key,elId){
+  var notes=DB.get('notes',{});
+  var list=notes[key]||[];
+  var html='';
+  if(!list.length){html='<p class="text-sm text-muted">暂无笔记</p>';}
+  list.forEach(function(n,i){
+    html+='<div class="info-item"><div class="ii-content">'+esc(n)+'</div><button class="btn btn-sm" onclick="delNote(\''+key+'\','+i+')" style="color:var(--danger);margin-top:4px">删除</button></div>';
+  });
+  document.getElementById(elId).innerHTML=html;
+}
+
+function addNote(key){
+  var html='<div class="modal-header"><h3>添加笔记</h3><button class="modal-close" onclick="closeModal()">✕</button></div>';
+  html+='<div class="form-group"><textarea class="form-textarea" id="noteInput" placeholder="输入内容..." style="min-height:120px"></textarea></div>';
+  html+='<button class="btn btn-primary btn-block" onclick="saveNote(\''+key+'\')">保存</button>';
+  showModal(html);
+}
+
+function saveNote(key){
+  var val=document.getElementById('noteInput').value.trim();
+  if(!val) return;
+  var notes=DB.get('notes',{});
+  if(!notes[key]) notes[key]=[];
+  notes[key].push(val);
+  DB.set('notes',notes);
+  closeModal();
+  // 刷新对应页面
+  refreshPage(key);
+}
+
+function delNote(key,i){
+  var notes=DB.get('notes',{});
+  if(notes[key]) notes[key].splice(i,1);
+  DB.set('notes',notes);
+  refreshPage(key);
+}
+
+function refreshPage(key){
+  var map={
+    'english':'renderEnglish','politics-mindmap':'renderPolitics','politics-wrong':'renderPolitics','politics-recite':'renderPolitics',
+    'major-school':'renderMajor','organic-synthesis':'renderOrganic','analytic-exp':'renderAnalytic','info':'renderInfo'
+  };
+  if(map[key]&&window[map[key]]) window[map[key]]();
+}
+
+// ============ 文件上传（IndexedDB）============
+var db;
+function initDB(){
+  if(db) return Promise.resolve(db);
+  return new Promise(function(resolve,reject){
+    var req=indexedDB.open('kyFiles',1);
+    req.onupgradeneeded=function(e){
+      var d=e.target.result;
+      if(!d.objectStoreNames.contains('files')) d.createObjectStore('files',{keyPath:'id'});
+    };
+    req.onsuccess=function(e){db=e.target.result;resolve(db);};
+    req.onerror=function(e){reject(e);};
+  });
+}
+
+function uploadFile(event,category){
+  var files=event.target.files;
+  Array.from(files).forEach(function(file){
+    initDB().then(function(d){
+      var id=Date.now()+'_'+Math.random().toString(36).substr(2,6);
+      var tx=d.transaction('files','readwrite');
+      tx.objectStore('files').put({id:id,name:file.name,size:file.size,type:file.type,cat:category,blob:file,date:getToday()});
+      tx.oncomplete=function(){
+        var key='files_'+category;
+        var list=DB.get(key,[]);
+        list.push({id:id,name:file.name,size:file.size,type:file.type,date:getToday()});
+        DB.set(key,list);
+        renderFiles(category,getFileListId(category));
+      };
+    });
+  });
+  event.target.value='';
+}
+
+function getFileListId(cat){
+  var map={english:'engFileList',politics:'polFileList',major:'majorFileList',organic:'orgFileList',analytic:'anaFileList',biochem:'bioFileList'};
+  return map[cat]||cat+'FileList';
+}
+
+function renderFiles(cat,elId){
+  var list=DB.get('files_'+cat,[]);
+  var html='';
+  if(!list.length){document.getElementById(elId).innerHTML='';return;}
+  list.forEach(function(f){
+    var icon=f.type&&f.type.indexOf('video')>=0?'🎬':'📄';
+    var sizeStr=f.size>1048576?(f.size/1048576).toFixed(1)+'MB':(f.size/1024).toFixed(0)+'KB';
+    html+='<div class="file-list-item"><span class="fl-icon">'+icon+'</span>';
+    html+='<div class="fl-info"><div class="fl-name">'+esc(f.name)+'</div><div class="fl-size">'+sizeStr+'</div></div>';
+    html+='<button class="btn btn-sm" onclick="openFile(\''+f.id+'\')">打开</button>';
+    html+='<button class="fl-del" onclick="delFile(\''+cat+'\',\''+f.id+'\','+list.indexOf(f)+')">✕</button></div>';
+  });
+  document.getElementById(elId).innerHTML=html;
+}
+
+function openFile(id){
+  initDB().then(function(d){
+    var tx=d.transaction('files','readonly');
+    var req=tx.objectStore('files').get(id);
+    req.onsuccess=function(e){
+      var f=e.target.result;
+      if(!f) return;
+      var url=URL.createObjectURL(f.blob);
+      if(f.type&&f.type.indexOf('pdf')>=0){
+        document.getElementById('pvTitle').textContent=f.name;
+        document.getElementById('pvFrame').src=url;
+        document.getElementById('pdfViewer').classList.add('open');
+      } else if(f.type&&f.type.indexOf('video')>=0){
+        var html='<div class="modal-header"><h3>'+f.name+'</h3><button class="modal-close" onclick="closeModal();URL.revokeObjectURL(document.getElementById(\'videoPlayer\').src)">✕</button></div>';
+        html+='<video id="videoPlayer" controls style="width:100%;border-radius:8px" src="'+url+'"></video>';
+        showModal(html);
+      } else {
+        window.open(url,'_blank');
+      }
+    };
+  });
+}
+
+function closePDF(){
+  document.getElementById('pdfViewer').classList.remove('open');
+  document.getElementById('pvFrame').src='';
+}
+
+function delFile(cat,id,idx){
+  if(!confirm('删除此文件？')) return;
+  initDB().then(function(d){
+    var tx=d.transaction('files','readwrite');
+    tx.objectStore('files').delete(id);
+    tx.oncomplete=function(){
+      var list=DB.get('files_'+cat,[]);
+      list.splice(idx,1);
+      DB.set('files_'+cat,list);
+      renderFiles(cat,getFileListId(cat));
+    };
+  });
+}
+
+// ============ 速算练习 ============
+function renderCalc(){
+  var wrong=DB.get('calcWrong',[]);
+  var html='';
+  if(!wrong.length){html='<p class="text-sm text-muted">暂无错题</p>';}
+  wrong.slice(-10).forEach(function(w,i){
+    html+='<div class="info-item"><div class="ii-title">'+esc(w.q)+' = '+w.a+'</div><div class="ii-content">你的答案：'+w.user+'</div></div>';
+  });
+  document.getElementById('calcWrong').innerHTML=html;
+}
+
+function startCalc(){
+  state.calc.running=true;
+  state.calc.score=0;
+  state.calc.wrong=0;
+  state.calc.remain=60;
+  document.getElementById('calcStartBtn').style.display='none';
+  document.getElementById('calcInput').style.display='block';
+  document.getElementById('calcScore').style.display='flex';
+  genCalcQuestion();
+  state.calc.timer=setInterval(function(){
+    state.calc.remain--;
+    document.getElementById('calcTimer').textContent='⏱ '+state.calc.remain+'s';
+    if(state.calc.remain<=0){
+      endCalc();
+    }
+  },1000);
+}
+
+function genCalcQuestion(){
+  var type=document.getElementById('calcType').value;
+  var diff=parseInt(document.getElementById('calcDiff').value);
+  var a,b,q,ans;
+  if(type==='percent'){
+    a=Math.floor(Math.random()*diff)+1;
+    b=Math.floor(Math.random()*20)+1;
+    q=a+'的'+b+'% = ?';
+    ans=Math.round(a*b/100*100)/100;
+  } else {
+    a=Math.floor(Math.random()*diff)+1;
+    b=Math.floor(Math.random()*diff)+1;
+    if(type==='add'){q=a+' + '+b;q_show=q;ans=a+b;}
+    else if(type==='sub'){if(a<b){var t=a;a=b;b=t;}q=a+' - '+b;ans=a-b;}
+    else if(type==='mul'){a=Math.floor(Math.random()*Math.sqrt(diff))+1;b=Math.floor(Math.random()*Math.sqrt(diff))+1;q=a+' × '+b;ans=a*b;}
+    else if(type==='div'){b=Math.floor(Math.random()*9)+2;a=b*(Math.floor(Math.random()*9)+1);q=a+' ÷ '+b;ans=a/b;}
+    else{// mix
+      var ops=['+','-','×'];
+      var op=ops[Math.floor(Math.random()*3)];
+      if(op==='+'){q=a+' + '+b;ans=a+b;}
+      else if(op==='-'){if(a<b){var t=a;a=b;b=t;}q=a+' - '+b;ans=a-b;}
+      else{a=Math.floor(Math.random()*12)+1;b=Math.floor(Math.random()*12)+1;q=a+' × '+b;ans=a*b;}
+    }
+  }
+  state.calc.question=q;
+  state.calc.answer=ans;
+  document.getElementById('calcQuestion').textContent=q;
+  document.getElementById('calcInput').value='';
+}
+
+function checkCalc(){
+  if(!state.calc.running) return;
+  var val=parseFloat(document.getElementById('calcInput').value);
+  if(isNaN(val)) return;
+  if(val===state.calc.answer){
+    state.calc.score++;
+    document.getElementById('calcScore').querySelector('.correct').textContent='✓ '+state.calc.score;
+    genCalcQuestion();
+  }
+}
+
+document.getElementById('calcInput')&&document.getElementById('calcInput').addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&state.calc.running){
+    var val=parseFloat(this.value);
+    if(!isNaN(val)&&val!==state.calc.answer){
+      state.calc.wrong++;
+      document.getElementById('calcScore').querySelector('.wrong').textContent='✗ '+state.calc.wrong;
+      var wrong=DB.get('calcWrong',[]);
+      wrong.push({q:state.calc.question,a:state.calc.answer,user:val});
+      DB.set('calcWrong',wrong);
+      genCalcQuestion();
+    } else if(val===state.calc.answer){
+      checkCalc();
+    }
+  }
+});
+
+function endCalc(){
+  clearInterval(state.calc.timer);
+  state.calc.running=false;
+  document.getElementById('calcStartBtn').style.display='block';
+  document.getElementById('calcStartBtn').textContent='再练一次';
+  document.getElementById('calcInput').style.display='none';
+  document.getElementById('calcQuestion').innerHTML='得分：'+state.calc.score+'<br>错题：'+state.calc.wrong;
+  renderCalc();
+}
+
+// ============ 大题默写 ============
+function renderDictate(){
+  var list=DB.get('dictate',[]);
+  var filter=document.getElementById('dictateFilter')?document.getElementById('dictateFilter').value:'all';
+  var filtered=filter==='all'?list:list.filter(function(d){return d.subject===filter;});
+  var html='';
+  if(!filtered.length){html='<div class="empty"><span class="emoji">📝</span>暂无默写任务</div>';}
+  filtered.forEach(function(d,i){
+    var realIdx=list.indexOf(d);
+    var subjectName={organic:'有机',analytic:'分析',biochem:'生化',politics:'政治'}[d.subject]||'';
+    html+='<div class="dictate-card">';
+    html+='<div class="flex-between"><span class="badge">'+subjectName+'</span>';
+    if(d.timer) html+='<span class="text-sm text-muted">⏱'+d.timer+'s</span>';
+    html+='</div>';
+    html+='<div class="dictate-q mt-8">'+esc(d.q)+'</div>';
+    html+='<div class="dictate-a hidden" id="da_'+realIdx+'" onclick="this.classList.toggle(\'hidden\')">'+esc(d.a)+'</div>';
+    html+='<textarea class="dictate-area" id="dt_'+realIdx+'" placeholder="在此默写..."></textarea>';
+    html+='<div class="dictate-toolbar">';
+    html+=`<button class="btn btn-sm" onclick="startDictateTimer(${realIdx})">⏱ 计时默写</button>`;
+    html+=`<button class="btn btn-sm" onclick="gradeDictate(${realIdx})">✓ 批改打分</button>`;
+    html+=`<button class="btn btn-sm" onclick="delDictate(${realIdx})" style="color:var(--danger)">🗑</button>`;
+    html+='</div></div>';
+  });
+  document.getElementById('dictateList').innerHTML=html;
+}
+
+function showDictateModal(){
+  var html='<div class="modal-header"><h3>添加默写任务</h3><button class="modal-close" onclick="closeModal()">✕</button></div>';
+  html+='<div class="form-group"><label class="form-label">科目</label><select class="form-select" id="dtSubject"><option value="organic">有机化学</option><option value="analytic">分析化学</option><option value="biochem">生物化学</option><option value="politics">政治</option></select></div>';
+  html+='<div class="form-group"><label class="form-label">题目</label><textarea class="form-textarea" id="dtQ" placeholder="输入题目"></textarea></div>';
+  html+='<div class="form-group"><label class="form-label">标准答案</label><textarea class="form-textarea" id="dtA" placeholder="输入标准答案（可遮挡）"></textarea></div>';
+  html+='<button class="btn btn-primary btn-block" onclick="addDictate()">添加</button>';
+  showModal(html);
+}
+
+function addDictate(){
+  var list=DB.get('dictate',[]);
+  list.push({subject:document.getElementById('dtSubject').value,q:document.getElementById('dtQ').value,a:document.getElementById('dtA').value,timer:null});
+  DB.set('dictate',list);
+  closeModal();
+  renderDictate();
+}
+
+function delDictate(i){
+  if(!confirm('删除？')) return;
+  var list=DB.get('dictate',[]);
+  list.splice(i,1);
+  DB.set('dictate',list);
+  renderDictate();
+}
+
+var dictateTimers={};
+function startDictateTimer(i){
+  if(dictateTimers[i]){clearInterval(dictateTimers[i]);delete dictateTimers[i];return;}
+  var sec=0;
+  dictateTimers[i]=setInterval(function(){sec++;},1000);
+  alert('计时开始，再次点击停止。停止后会记录耗时。');
+  // 简化版：用confirm停止
+  setTimeout(function(){
+    if(dictateTimers[i]){
+      clearInterval(dictateTimers[i]);delete dictateTimers[i];
+      var list=DB.get('dictate',[]);
+      if(list[i]) list[i].timer=sec;
+      DB.set('dictate',list);
+      renderDictate();
+    }
+  },100);
+}
+
+function gradeDictate(i){
+  var list=DB.get('dictate',[]);
+  var d=list[i];
+  if(!d) return;
+  var userAns=document.getElementById('dt_'+i).value.trim();
+  if(!userAns){alert('请先默写答案');return;}
+  // 简单相似度计算
+  var std=d.a.replace(/\s/g,'');
+  var usr=userAns.replace(/\s/g,'');
+  var score=similarity(std,usr);
+  var grade=Math.round(score*100);
+  alert('批改结果：'+grade+'分\n\n标准答案关键点覆盖率：'+grade+'%\n\n标准答案：\n'+d.a);
+}
+
+function similarity(s1,s2){
+  if(!s1||!s2) return 0;
+  var set1=new Set(s1.split(''));
+  var set2=new Set(s2.split(''));
+  var intersect=0;
+  set1.forEach(function(c){if(set2.has(c))intersect++;});
+  return intersect/Math.max(set1.size,set2.size);
+}
+
+function exportDictateList(){
+  var list=DB.get('dictate',[]);
+  var html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>背诵清单</title><style>body{font-family:serif;max-width:800px;margin:0 auto;padding:40px;line-height:2}h1{text-align:center}h3{border-bottom:2px solid #9B8DC4;padding-bottom:4px}.item{margin:16px 0;padding:12px;border:1px solid #ddd;border-radius:8px}.q{font-weight:bold}.a{color:#666;margin-top:8px}@media print{.no-print{display:none}}</style></head><body>';
+  html+='<h1>考研背诵清单</h1><p style="text-align:center">中国药科大学 · 药物化学</p>';
+  var subjects={organic:'有机化学',analytic:'分析化学',biochem:'生物化学',politics:'政治'};
+  Object.keys(subjects).forEach(function(k){
+    var items=list.filter(function(d){return d.subject===k;});
+    if(items.length){
+      html+='<h3>'+subjects[k]+'</h3>';
+      items.forEach(function(d){html+='<div class="item"><div class="q">'+esc(d.q)+'</div><div class="a">'+esc(d.a)+'</div></div>';});
+    }
+  });
+  html+='<p class="no-print" style="text-align:center;margin-top:20px"><button onclick="window.print()" style="padding:10px 20px;font-size:16px">打印</button></p>';
+  html+='</body></html>';
+  var blob=new Blob([html],{type:'text/html'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='考研背诵清单.html';
+  a.click();
+}
+
+// ============ 错题本 ============
+function renderWrongBook(){
+  var list=DB.get('wrongBook',[]);
+  var filter=document.getElementById('wrongFilter')?document.getElementById('wrongFilter').value:'all';
+  var filtered=filter==='all'?list:list.filter(function(w){return w.subject===filter;});
+  var html='';
+  if(!filtered.length){html='<div class="empty"><span class="emoji">📝</span>暂无错题</div>';}
+  filtered.forEach(function(w,i){
+    var realIdx=list.indexOf(w);
+    var subjName={english:'英语',politics:'政治',major:'专业课'}[w.subject]||'';
+    html+='<div class="info-item"><div class="flex-between"><span class="badge">'+subjName+'</span><span class="text-sm text-muted">'+esc(w.point||'')+'</span></div>';
+    html+='<div class="ii-title mt-8">'+esc(w.q)+'</div>';
+    if(w.a) html+='<div class="ii-content">正确：'+esc(w.a)+'</div>';
+    if(w.note) html+='<div class="ii-content" style="color:var(--danger)">错因：'+esc(w.note)+'</div>';
+    html+=`<button class="btn btn-sm" onclick="delWrong(${realIdx})" style="color:var(--danger);margin-top:4px">删除</button></div>`;
+  });
+  document.getElementById('wrongBookList').innerHTML=html;
+}
+
+function showWrongModal(){
+  var html='<div class="modal-header"><h3>添加错题</h3><button class="modal-close" onclick="closeModal()">✕</button></div>';
+  html+='<div class="form-group"><label class="form-label">科目</label><select class="form-select" id="wrSubject"><option value="english">英语</option><option value="politics">政治</option><option value="major">专业课</option></select></div>';
+  html+='<div class="form-group"><label class="form-label">考点</label><input class="form-input" id="wrPoint" placeholder="如：SN1反应"></div>';
+  html+='<div class="form-group"><label class="form-label">题目</label><textarea class="form-textarea" id="wrQ"></textarea></div>';
+  html+='<div class="form-group"><label class="form-label">正确答案</label><textarea class="form-textarea" id="wrA"></textarea></div>';
+  html+='<div class="form-group"><label class="form-label">错因分析</label><textarea class="form-textarea" id="wrNote"></textarea></div>';
+  html+='<button class="btn btn-primary btn-block" onclick="addWrong()">添加</button>';
+  showModal(html);
+}
+
+function addWrong(){
+  var list=DB.get('wrongBook',[]);
+  list.push({subject:document.getElementById('wrSubject').value,point:document.getElementById('wrPoint').value,q:document.getElementById('wrQ').value,a:document.getElementById('wrA').value,note:document.getElementById('wrNote').value});
+  DB.set('wrongBook',list);
+  closeModal();
+  renderWrongBook();
+}
+
+function delWrong(i){
+  var list=DB.get('wrongBook',[]);
+  list.splice(i,1);
+  DB.set('wrongBook',list);
+  renderWrongBook();
+}
+
+// ============ 碎片速记卡片 ============
+function renderFlashcard(){
+  var cards=DB.get('flashcards',[]);
+  document.getElementById('cardCount').textContent=cards.length;
+  if(state.currentCard>=cards.length) state.currentCard=0;
+  if(cards.length){
+    var c=cards[state.currentCard];
+    document.getElementById('fcCat').textContent=c.cat;
+    document.getElementById('fcQ').textContent=state.flashcardFlipped?'💡 答案':c.q;
+    document.getElementById('fcA').textContent=state.flashcardFlipped?c.a:'点击卡片查看答案';
+  }
+  var html='';
+  cards.forEach(function(c,i){
+    html+=`<div class="info-item"><div class="ii-title">${esc(c.cat)}</div><div class="ii-content">${esc(c.q)}</div><button class="btn btn-sm" onclick="delFlashcard(${i})" style="color:var(--danger);margin-top:4px">删除</button></div>`;
+  });
+  document.getElementById('flashcardList').innerHTML=html||'<p class="text-sm text-muted">暂无卡片</p>';
+}
+
+function flipCard(){state.flashcardFlipped=!state.flashcardFlipped;renderFlashcard();}
+function nextCard(){state.flashcardFlipped=false;state.currentCard=(state.currentCard+1)%(DB.get('flashcards',[]).length||1);renderFlashcard();}
+function prevCard(){state.flashcardFlipped=false;state.currentCard=state.currentCard>0?state.currentCard-1:(DB.get('flashcards',[]).length-1);renderFlashcard();}
+
+function addFlashcard(){
+  var html='<div class="modal-header"><h3>添加速记卡片</h3><button class="modal-close" onclick="closeModal()">✕</button></div>';
+  html+='<div class="form-group"><label class="form-label">分类</label><input class="form-input" id="fcCatInput" placeholder="如：有机化学"></div>';
+  html+='<div class="form-group"><label class="form-label">问题</label><textarea class="form-textarea" id="fcQInput"></textarea></div>';
+  html+='<div class="form-group"><label class="form-label">答案</label><textarea class="form-textarea" id="fcAInput"></textarea></div>';
+  html+='<button class="btn btn-primary btn-block" onclick="saveFlashcard()">添加</button>';
+  showModal(html);
+}
+
+function saveFlashcard(){
+  var cards=DB.get('flashcards',[]);
+  cards.push({cat:document.getElementById('fcCatInput').value,q:document.getElementById('fcQInput').value,a:document.getElementById('fcAInput').value});
+  DB.set('flashcards',cards);
+  closeModal();
+  renderFlashcard();
+}
+
+function delFlashcard(i){
+  var cards=DB.get('flashcards',[]);
+  cards.splice(i,1);
+  DB.set('flashcards',cards);
+  renderFlashcard();
+}
+
+// ============ 作息规划 ============
+function renderSchedule(){
+  var list=DB.get('schedule',[]);
+  var html='';
+  list.forEach(function(s,i){
+    var color={english:'#E8F0FE',politics:'#FDE8E8',major:'#E8F5E9',life:'#F3F0F9'}[s.type]||'var(--primary-bg)';
+    html+=`<div class="info-item" style="border-left-color:var(--primary)"><div class="ii-title">${esc(s.time)}</div><div class="ii-content">${esc(s.task)}</div><button class="btn btn-sm" onclick="delSchedule(${i})" style="color:var(--danger);margin-top:4px">删除</button></div>`;
+  });
+  document.getElementById('scheduleList').innerHTML=html;
+}
+
+function showScheduleModal(){
+  var html='<div class="modal-header"><h3>添加时段</h3><button class="modal-close" onclick="closeModal()">✕</button></div>';
+  html+='<div class="form-group"><label class="form-label">时间段</label><input class="form-input" id="scTime" placeholder="如：08:00-09:00"></div>';
+  html+='<div class="form-group"><label class="form-label">任务</label><input class="form-input" id="scTask" placeholder="如：背英语单词"></div>';
+  html+='<div class="form-group"><label class="form-label">类型</label><select class="form-select" id="scType"><option value="english">英语</option><option value="politics">政治</option><option value="major">专业课</option><option value="life">生活/休息</option></select></div>';
+  html+='<button class="btn btn-primary btn-block" onclick="addSchedule()">添加</button>';
+  showModal(html);
+}
+
+function addSchedule(){
+  var list=DB.get('schedule',[]);
+  list.push({time:document.getElementById('scTime').value,task:document.getElementById('scTask').value,type:document.getElementById('scType').value});
+  list.sort(function(a,b){return a.time.localeCompare(b.time);});
+  DB.set('schedule',list);
+  closeModal();
+  renderSchedule();
+}
+
+function delSchedule(i){
+  var list=DB.get('schedule',[]);
+  list.splice(i,1);
+  DB.set('schedule',list);
+  renderSchedule();
+}
+
+// ============ 情绪树洞 ============
+function selectMood(el){
+  document.querySelectorAll('.mood-item').forEach(function(m){m.classList.remove('active');});
+  el.classList.add('active');
+  state.selectedMood=el.dataset.mood;
+}
+
+function saveMood(){
+  if(!state.selectedMood){alert('请先选择心情');return;}
+  var text=document.getElementById('moodText').value.trim();
+  var history=DB.get('moodHistory',[]);
+  history.unshift({mood:state.selectedMood,text:text,date:new Date().toLocaleString('zh-CN')});
+  DB.set('moodHistory',history);
+  document.getElementById('moodText').value='';
+  state.selectedMood='';
+  document.querySelectorAll('.mood-item').forEach(function(m){m.classList.remove('active');});
+  renderMood();
+}
+
+function renderMood(){
+  var history=DB.get('moodHistory',[]);
+  var html='';
+  if(!history.length){html='<p class="text-sm text-muted">暂无记录</p>';}
+  history.slice(0,20).forEach(function(m){
+    html+='<div class="info-item"><div class="flex-between"><span style="font-size:24px">'+m.mood+'</span><span class="text-sm text-muted">'+m.date+'</span></div>';
+    if(m.text) html+='<div class="ii-content mt-8">'+esc(m.text)+'</div></div>';
+  });
+  document.getElementById('moodHistory').innerHTML=html;
+}
+
+// ============ 考研信息 ============
+function renderInfo(){
+  var links=DB.get('infoLinks',[]);
+  var html='';
+  links.forEach(function(l){
+    html+='<div class="info-item"><div class="ii-title">'+esc(l.title)+'</div><div class="ii-content">'+esc(l.desc)+'</div><a class="ii-link" href="'+l.url+'" target="_blank">🔗 '+l.url+'</a></div>';
+  });
+  document.getElementById('infoLinks').innerHTML=html;
+  renderNotes('info','infoNotes');
+}
+
+// ============ 统计看板 ============
+function renderStats(){
+  renderWeekChart('statsWeekChart');
+  renderMonthChart();
+  renderSubjectPie();
+  renderReport();
+}
+
+function renderMonthChart(){
+  var studyTime=DB.get('studyTime',{});
+  var html='';
+  for(var i=29;i>=0;i-=2){
+    var d=new Date();d.setDate(d.getDate()-i);
+    var key=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+    var min=studyTime[key]||0;
+    var h=Math.max(4,Math.min(120,min/3));
+    html+='<div style="flex:1;text-align:center"><div class="chart-bar" style="height:'+h+'px" title="'+min+'min"></div><div class="chart-bar-label">'+pad(d.getMonth()+1)+'/'+pad(d.getDate())+'</div></div>';
+  }
+  document.getElementById('statsMonthChart').innerHTML=html;
+}
+
+function renderSubjectPie(){
+  var tasks=DB.get('tasks',[]);
+  var studyTime=DB.get('studyTime',{});
+  var subjTime={english:0,politics:0,major:0};
+  tasks.forEach(function(t){
+    if(t.done&&t.subject){
+      subjTime[t.subject]=(subjTime[t.subject]||0)+(t.duration||25);
+    }
+  });
+  var total=subjTime.english+subjTime.politics+subjTime.major;
+  var colors={english:'#8DB8F0',politics:'#F0A0A0',major:'#A0D8A0'};
+  var names={english:'英语',politics:'政治',major:'专业课'};
+  if(total===0){
+    document.getElementById('subjectPie').innerHTML='<p class="text-sm text-muted">暂无数据</p>';
+    document.getElementById('subjectLegend').innerHTML='';
+    return;
+  }
+  var html='<div style="height:120px;display:flex;align-items:center;justify-content:center">';
+  var acc=0;
+  Object.keys(subjTime).forEach(function(k){
+    var pct=subjTime[k]/total*100;
+    html+='<div style="width:'+pct+'%;height:100%;background:'+colors[k]+';display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:600;border-radius:4px">'+(pct>10?names[k]+' '+Math.round(pct)+'%':'')+'</div>';
+  });
+  html+='</div>';
+  document.getElementById('subjectPie').innerHTML=html;
+  var lh='';
+  Object.keys(subjTime).forEach(function(k){
+    lh+='<div class="pie-legend-item"><div class="pie-legend-dot" style="background:'+colors[k]+'"></div>'+names[k]+' '+subjTime[k]+'min</div>';
+  });
+  document.getElementById('subjectLegend').innerHTML=lh;
+}
+
+function renderReport(){
+  var studyTime=DB.get('studyTime',{});
+  var weekTotal=0,monthTotal=0;
+  var now=new Date();
+  for(var i=0;i<7;i++){var d=new Date();d.setDate(d.getDate()-i);var k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());weekTotal+=studyTime[k]||0;}
+  for(var i=0;i<30;i++){var d=new Date();d.setDate(d.getDate()-i);var k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());monthTotal+=studyTime[k]||0;}
+  var tasks=DB.get('tasks',[]);
+  var weekTasks=tasks.filter(function(t){var d=new Date(t.date);return (now-d)/(1000*60*60*24)<7;});
+  var doneRate=weekTasks.length?Math.round(weekTasks.filter(function(t){return t.done;}).length/weekTasks.length*100):0;
+  var wr=DB.get('wordRecord',{});
+  var wordTotal=0;for(var k in wr){wordTotal+=wr[k].total||0;}
+  var html='<p>📊 <b>本周学习时长：</b>'+weekTotal+'分钟（'+(weekTotal/60).toFixed(1)+'小时）</p>';
+  html+='<p>📊 <b>本月学习时长：</b>'+monthTotal+'分钟（'+(monthTotal/60).toFixed(1)+'小时）</p>';
+  html+='<p>📋 <b>本周任务完成率：</b>'+doneRate+'%</p>';
+  html+='<p>🔤 <b>累计背词量：</b>'+wordTotal+'词</p>';
+  html+='<p>❌ <b>错题总数：</b>'+DB.get('wrongBook',[]).length+'题</p>';
+  html+='<p>🃏 <b>速记卡片：</b>'+DB.get('flashcards',[]).length+'张</p>';
+  document.getElementById('reportContent').innerHTML=html;
+}
+
+function exportReport(){
+  var content=document.getElementById('reportContent').innerText;
+  var html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>学习报告</title><style>body{font-family:serif;max-width:600px;margin:0 auto;padding:40px;line-height:2}h1{text-align:center}</style></head><body><h1>考研学习报告</h1><p style="text-align:center">'+new Date().toLocaleString('zh-CN')+'</p><pre style="white-space:pre-wrap;font-size:14px">'+esc(content)+'</pre></body></html>';
+  var blob=new Blob([html],{type:'text/html'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='学习报告.html';a.click();
+}
+
+// ============ 设置 ============
+function renderSettings(){
+  var settings=DB.get('settings',{});
+  var school=DB.get('schoolInfo');
+  document.getElementById('setSchool').value=school.name||'';
+  document.getElementById('setMajor').value=school.major||'';
+  document.getElementById('setExamDate').value=school.examDate||'';
+  document.getElementById('setScore').value=school.score||'';
+  document.getElementById('setRatio').value=school.ratio||'';
+  document.getElementById('notifyReading').checked=settings.notifyReading||false;
+  document.getElementById('notifyPlan').checked=settings.notifyPlan!==false;
+  // 主题
+  document.querySelectorAll('[data-theme]').forEach(function(el){
+    el.classList.toggle('active',el.dataset.theme===(settings.theme||'default'));
+  });
+  // 自定义科目
+  var cs=settings.customSubjects||{};
+  var html='';
+  ['english','politics','major'].forEach(function(k){
+    html+='<div class="form-group"><label class="form-label">'+({english:'英语',politics:'政治',major:'专业课'}[k])+'</label><input class="form-input" id="cs_'+k+'" value="'+esc(cs[k]||({english:'英语',politics:'政治',major:'专业课'}[k]))+'"></div>';
+  });
+  document.getElementById('customSubjects').innerHTML=html;
+}
+
+function setTheme(el){
+  document.querySelectorAll('[data-theme]').forEach(function(e){e.classList.remove('active');});
+  el.classList.add('active');
+  var settings=DB.get('settings',{});
+  settings.theme=el.dataset.theme;
+  DB.set('settings',settings);
+  applyTheme();
+}
+
+function applyTheme(){
+  var settings=DB.get('settings',{});
+  if(settings.theme==='paper'){document.documentElement.setAttribute('data-theme','paper');}
+  else{document.documentElement.removeAttribute('data-theme');}
+}
+
+function saveSchoolInfo(){
+  var school={
+    name:document.getElementById('setSchool').value,
+    major:document.getElementById('setMajor').value,
+    examDate:document.getElementById('setExamDate').value,
+    score:document.getElementById('setScore').value,
+    ratio:document.getElementById('setRatio').value
+  };
+  DB.set('schoolInfo',school);
+  // 保存自定义科目
+  var settings=DB.get('settings',{});
+  if(!settings.customSubjects) settings.customSubjects={};
+  ['english','politics','major'].forEach(function(k){settings.customSubjects[k]=document.getElementById('cs_'+k).value;});
+  DB.set('settings',settings);
+  alert('保存成功！');
+  renderHome();
+}
+
+function toggleNotify(type,val){
+  var settings=DB.get('settings',{});
+  settings['notify'+(type==='reading'?'Reading':'Plan')]=val;
+  DB.set('settings',settings);
+}
+
+function exportData(){
+  var data={};
+  for(var i=0;i<localStorage.length;i++){
+    var key=localStorage.key(i);
+    if(key.indexOf('ky_')===0){data[key]=localStorage.getItem(key);}
+  }
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='考研工作台_数据备份_'+getToday()+'.json';a.click();
+}
+
+function importData(event){
+  var file=event.target.files[0];
+  if(!file) return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      var data=JSON.parse(e.target.result);
+      if(!confirm('导入将覆盖现有数据，确定？')) return;
+      for(var key in data){localStorage.setItem(key,data[key]);}
+      alert('导入成功！即将刷新...');
+      location.reload();
+    }catch(err){alert('导入失败：文件格式错误');}
+  };
+  reader.readAsText(file);
+  event.target.value='';
+}
+
+function clearAllData(){
+  if(!confirm('确定清空所有数据？此操作不可恢复！')) return;
+  if(!confirm('再次确认：所有任务、笔记、文件记录将全部删除！')) return;
+  for(var key in localStorage){if(key.indexOf('ky_')===0) localStorage.removeItem(key);}
+  indexedDB.deleteDatabase('kyFiles');
+  alert('已清空，即将刷新...');
+  location.reload();
+}
+
+// ============ 番茄钟 ============
+function openPomodoro(){
+  document.getElementById('pomodoroOverlay').classList.add('open');
+  resetPomodoro();
+}
+function closePomodoro(){
+  document.getElementById('pomodoroOverlay').classList.remove('open');
+  if(state.pomodoro.timer){pausePomodoro();}
+}
+function togglePomodoro(){
+  if(state.pomodoro.running){pausePomodoro();}else{startPomodoro();}
+}
+function startPomodoro(){
+  state.pomodoro.running=true;
+  document.getElementById('pomoPlayBtn').textContent='⏸';
+  state.pomodoro.timer=setInterval(function(){
+    state.pomodoro.time--;
+    updatePomodoroDisplay();
+    if(state.pomodoro.time<=0){
+      // 记录学习时间
+      if(state.pomodoro.mode==='work'){
+        var studyTime=DB.get('studyTime',{});
+        studyTime[getToday()]=(studyTime[getToday()]||0)+25;
+        DB.set('studyTime',studyTime);
+        if(state.pomodoro.task){
+          var tasks=DB.get('tasks',[]);
+          var t=tasks.find(function(x){return x.id===state.pomodoro.task.id;});
+          if(t){t.done=true;DB.set('tasks',tasks);}
+        }
+      }
+      alert(state.pomodoro.mode==='work'?'🍅 专注完成！休息一下吧~':'休息结束，继续加油！');
+      switchPomodoroMode();
+    }
+  },1000);
+}
+function pausePomodoro(){
+  state.pomodoro.running=false;
+  document.getElementById('pomoPlayBtn').textContent='▶';
+  clearInterval(state.pomodoro.timer);
+}
+function resetPomodoro(){
+  pausePomodoro();
+  state.pomodoro.time=state.pomodoro.mode==='work'?1500:300;
+  updatePomodoroDisplay();
+}
+function switchPomodoroMode(){
+  pausePomodoro();
+  state.pomodoro.mode=state.pomodoro.mode==='work'?'rest':'work';
+  state.pomodoro.time=state.pomodoro.mode==='work'?1500:300;
+  document.getElementById('pomoLabel').textContent=state.pomodoro.mode==='work'?'专注学习':'休息一下';
+  updatePomodoroDisplay();
+}
+function updatePomodoroDisplay(){
+  var m=Math.floor(state.pomodoro.time/60);
+  var s=state.pomodoro.time%60;
+  document.getElementById('pomoTime').textContent=pad(m)+':'+pad(s);
+  var total=state.pomodoro.mode==='work'?1500:300;
+  var deg=(1-state.pomodoro.time/total)*360;
+  document.getElementById('pomoProgress').style.background='conic-gradient(var(--primary-light) '+deg+'deg, transparent '+deg+'deg)';
+}
+
+// ============ AI助手 ============
+function openAI(){document.getElementById('aiOverlay').classList.add('open');}
+function closeAI(){document.getElementById('aiOverlay').classList.remove('open');}
+// 点击AI遮罩空白处关闭
+document.getElementById('aiOverlay').addEventListener('click',function(e){
+  if(e.target===this) closeAI();
+});
+// 点击番茄钟遮罩空白处关闭
+document.getElementById('pomodoroOverlay').addEventListener('click',function(e){
+  if(e.target===this) closePomodoro();
+});
+
+function aiQuick(q){document.getElementById('aiInput').value=q;sendAI();}
+
+function sendAI(){
+  var input=document.getElementById('aiInput');
+  var q=input.value.trim();
+  if(!q) return;
+  var msgs=document.getElementById('aiMessages');
+  msgs.innerHTML+='<div class="ai-msg user">'+esc(q)+'</div>';
+  input.value='';
+  msgs.scrollTop=msgs.scrollHeight;
+  // 模拟AI回复
+  setTimeout(function(){
+    var reply=generateAIReply(q);
+    msgs.innerHTML+='<div class="ai-msg bot">'+reply+'</div>';
+    msgs.scrollTop=msgs.scrollHeight;
+  },600);
+}
+
+function generateAIReply(q){
+  q=q.toLowerCase();
+  if(q.indexOf('计划')>=0||q.indexOf('安排')>=0){
+    return '📌 建议今日学习计划：<br>1. 上午：专业课（有机化学反应框架）2h<br>2. 下午：英语真题阅读2篇+背单词150个<br>3. 晚上：政治知识点+专业课默写<br><br>点击「每日计划」添加具体任务，用番茄钟计时哦！🍅';
+  }
+  if(q.indexOf('sn1')>=0||q.indexOf('sn2')>=0){
+    return '🧪 SN1 vs SN2 对比：<br><b>SN1</b>：单分子，速率=k[底物]，碳正离子中间体，外消旋化，叔卤代烃为主<br><b>SN2</b>：双分子，速率=k[底物][亲核试剂]，一步反应，构型翻转(Walden)，伯卤代烃为主<br><br>记忆口诀：SN1「一分子、两步走、外消旋」；SN2「两分子、一步走、构型翻」';
+  }
+  if(q.indexOf('英语')>=0&&(q.indexOf('阅读')>=0||q.indexOf('技巧')>=0)){
+    return '📖 英语阅读技巧：<br>1. 先看题目再读文章<br>2. 定位关键词，回原文找答案<br>3. 注意转折词(but/however)后的内容<br>4. 排除法：太绝对、太片面、无中生有的选项排除<br>5. 长难句抓主干（主谓宾）<br><br>建议7-8月每天1-2篇真题精读！';
+  }
+  if(q.indexOf('政治')>=0&&(q.indexOf('背诵')>=0||q.indexOf('大题')>=0)){
+    return '⭐ 政治大题背诵方法：<br>1. 先理解再背诵，不要死记硬背<br>2. 分点记忆（第一、第二、第三）<br>3. 关键词记忆法：每点提取1-2个关键词<br>4. 艾宾浩斯遗忘曲线：1天后、3天后、7天后复习<br>5. 默写检验：用「大题默写」功能自测<br><br>11-12月重点背肖四肖八！';
+  }
+  if(q.indexOf('有机')>=0||q.indexOf('反应')>=0){
+    return '⚗️ 有机化学学习建议：<br>1. 先掌握各类反应类型（取代、加成、消除等）<br>2. 理解机理比死记反应更重要<br>3. 画思维导图梳理反应网络<br>4. 对比记忆：SN1 vs SN2、E1 vs E2<br>5. 多做题，特别是合成题<br><br>点击「有机化学」模块查看反应框架！';
+  }
+  if(q.indexOf('分析')>=0){
+    return '🔬 分析化学重点：<br>1. 四大滴定（酸碱/配位/氧化还原/沉淀）是基础<br>2. 掌握指示剂选择原则和突跃范围<br>3. 光谱法：Lambert-Beer定律是核心<br>4. 色谱法：理解保留时间、分离原理<br>5. 实验部分：操作要点和数据处理<br><br>点击「分析化学」模块查看详细框架！';
+  }
+  if(q.indexOf('生化')>=0||q.indexOf('生物化学')>=0){
+    return '🧬 生物化学背诵建议：<br>1. 静态生化：蛋白质/核酸/糖/脂的结构和性质<br>2. 动态生化：糖代谢>TCA循环>脂代谢>氨基酸代谢<br>3. 分子生物学：复制>转录>翻译，中心法则<br>4. 限速酶是考试重点！<br>5. 画代谢途径图，标注限速酶和能量产物<br><br>点击「生物化学」模块查看框架！';
+  }
+  if(q.indexOf('焦虑')>=0||q.indexOf('压力')>=0||q.indexOf('累')>=0){
+    return '🌿 考研焦虑是正常的！<br>1. 允许自己有情绪，记录在「情绪树洞」<br>2. 适当休息，效率比时长重要<br>3. 和研友交流，你不是一个人<br>4. 运动释放压力，哪怕散步15分钟<br>5. 想想考上后的样子，给自己动力<br><br>你已经走了很远，不要在快到终点时放弃 💪';
+  }
+  return '🤔 这个问题我还在学习中...<br><br>你可以尝试问我：<br>· 有机化学SN1���SN2的区别<br>· 英语阅读技巧<br>· 政治大题背诵方法<br>· 帮我制定今日学习计划<br>· 分析化学重点<br>· 生物化学背诵建议';
+}
+
+// ============ 弹窗 ============
+function showModal(html){
+  document.getElementById('modalContent').innerHTML=html;
+  document.getElementById('modalMask').classList.add('open');
+}
+function closeModal(){
+  document.getElementById('modalMask').classList.remove('open');
+}
+document.getElementById('modalMask').addEventListener('click',function(e){
+  if(e.target===this) closeModal();
+});
+
+// ============ 工具函数 ============
+function esc(s){
+  if(!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ============ 启动 ============
+document.addEventListener('DOMContentLoaded',init);
+if(document.readyState!=='loading') init();
+</script>
+</body>
+</html>
