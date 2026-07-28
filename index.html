@@ -286,6 +286,32 @@ ul{list-style:none;}
 .task-time{font-size:10px;color:var(--text3);}
 .task-note{font-size:11px;color:var(--text2);margin-top:4px;padding:4px 8px;background:var(--primary-bg);border-radius:6px;}
 
+/* 任务正计时器 */
+.task-timer-bar{
+  display:flex;align-items:center;gap:8px;
+  margin-top:8px;padding:8px 10px;
+  background:var(--primary-bg);border-radius:10px;
+}
+.task-timer-display{
+  font-size:16px;font-weight:700;color:var(--primary-dark);
+  font-variant-numeric:tabular-nums;min-width:64px;
+  font-family:'SF Mono','Menlo',monospace;
+}
+.task-timer-display.running{color:var(--success);}
+.task-timer-display.paused{color:var(--warning);}
+.task-timer-btn{
+  width:32px;height:32px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;transition:all .15s;
+}
+.task-timer-btn:active{transform:scale(0.9);}
+.task-timer-btn.start{background:var(--success);color:#fff;}
+.task-timer-btn.pause{background:var(--warning);color:#fff;}
+.task-timer-btn.stop{background:var(--text3);color:#fff;}
+.task-timer-elapsed{
+  font-size:10px;color:var(--text3);margin-left:auto;
+}
+
 .add-btn{
   position:fixed;bottom:24px;right:24px;
   width:52px;height:52px;border-radius:50%;
@@ -707,7 +733,7 @@ ul{list-style:none;}
     </div>
 
     <div class="countdown-hero">
-      <div class="label">距离2026考研初试</div>
+      <div class="label" id="countdownLabel">距离2027考研初试</div>
       <div class="days" id="mainCountdown">--</div>
       <div class="target" id="countdownTarget">2026年12月19日</div>
       <div class="exam-date" id="examDateFull">坚持就是胜利 ✨</div>
@@ -1312,7 +1338,8 @@ var state = {
   pomodoro:{mode:'work',time:1500,running:false,timer:null,task:null},
   calc:{running:false,score:0,wrong:0,timer:null,remain:60,question:'',answer:0,wrongList:[]},
   selectedMood:'',
-  flashcardFlipped:false
+  flashcardFlipped:false,
+  taskTimers:{}  // {taskId:{running:bool,startTs:timestamp,accumulated:秒,timer:intervalId}}
 };
 
 // 导航结构
@@ -1358,7 +1385,7 @@ function init(){
   // 首次使用初始化默认数据
   if(!DB.get('inited')){
     DB.set('inited',true);
-    DB.set('schoolInfo',{name:'中国药科大学',major:'药物化学',examDate:'2026-12-19',score:'',ratio:''});
+    DB.set('schoolInfo',{name:'中国药科大学',major:'药物化学',examDate:'2026-12-19',score:'',ratio:'',examYear:'2027'});
     DB.set('wordGoal',150);
     DB.set('wordRecord',{});
     DB.set('tasks',[]);
@@ -1373,6 +1400,12 @@ function init(){
     DB.set('settings',{theme:'default',notifyReading:false,notifyPlan:true,customSubjects:{english:'英语',politics:'政治',major:'专业课'}});
     DB.set('infoLinks',defaultInfoLinks());
     DB.set('readings',[]);
+  }
+  // 数据兼容：旧用户补上 examYear 字段
+  var si=DB.get('schoolInfo');
+  if(si && !si.examYear){
+    si.examYear=(parseInt((si.examDate||'2026-12-19').split('-')[0])+1);
+    DB.set('schoolInfo',si);
   }
   renderDrawer();
   renderHome();
@@ -1532,12 +1565,14 @@ function renderHome(){
 function updateCountdown(){
   var school=DB.get('schoolInfo');
   var examDate=school.examDate||'2026-12-19';
+  var examYear=school.examYear||(parseInt(examDate.split('-')[0])+1);
   var now=new Date();
   var exam=new Date(examDate+' 09:00:00');
-  var diff=Math.ceil((exam-now)/(1000*60*60*24));
+  var diff=Math.floor((exam-now)/(1000*60*60*24));
   document.getElementById('mainCountdown').textContent=diff>0?diff:0;
-  document.getElementById('countdownTarget').textContent=examDate;
   var examStr=exam.getFullYear()+'年'+(exam.getMonth()+1)+'月'+exam.getDate()+'日';
+  document.getElementById('countdownTarget').textContent=examStr;
+  document.getElementById('countdownLabel').textContent='距离'+examYear+'考研初试';
   document.getElementById('examDateFull').textContent=diff>0?'还有'+diff+'天，加油！ 💪':'考试已开始，祝好运！';
 }
 
@@ -1552,7 +1587,7 @@ function renderStageGrid(){
   var html='';
   stages.forEach(function(s){
     var d=new Date(s.date);
-    var diff=Math.ceil((d-now)/(1000*60*60*24));
+    var diff=Math.floor((d-now)/(1000*60*60*24));
     html+='<div class="stage-card"><div class="s-name">'+s.name+'</div><div class="s-days">'+(diff>0?diff:0)+'</div></div>';
   });
   document.getElementById('stageGrid').innerHTML=html;
@@ -1629,18 +1664,36 @@ function renderPlan(){
   if(!list.length){html='<div class="empty"><span class="emoji">📭</span>暂无任务</div>';}
   list.forEach(function(t){
     var tagClass=t.subject||'';
+    var tm=state.taskTimers[t.id];
+    var timerState=tm?(tm.running?'running':'paused'):'idle';
+    var timerDisplay=tm?formatTaskTime(tm):'00:00';
     html+='<div class="task-item'+(t.done?' done':'')+'">';
     html+=`<div class="task-check${t.done?' done':''}" onclick="toggleTask(${t.id})">${t.done?'✓':''}</div>`;
     html+='<div class="task-body">';
     html+='<div class="task-name">'+esc(t.name)+'</div>';
     html+='<div class="task-meta">';
     if(t.subject) html+='<span class="task-tag '+tagClass+'">'+(t.subject==='english'?'英语':t.subject==='politics'?'政治':'专业课')+'</span>';
-    if(t.duration) html+='<span class="task-time">🍅 '+t.duration+'min</span>';
+    if(t.spentMin) html+='<span class="task-time">⏱ 累计'+t.spentMin+'min</span>';
     html+='</div>';
     if(t.note) html+='<div class="task-note">📝 '+esc(t.note)+'</div>';
-    html+=`<div class="task-meta" style="margin-top:6px"><button class="btn btn-sm" onclick="startPomodoroForTask(${t.id})">🍅 番茄钟</button>`;
+    // 正计时器
+    html+=`<div class="task-timer-bar">`;
+    html+=`<div class="task-timer-display ${timerState}" id="tt_${t.id}">${timerDisplay}</div>`;
+    if(!tm||(!tm.running&&tm.accumulated===0)){
+      html+=`<button class="task-timer-btn start" onclick="startTaskTimer(${t.id})">▶</button>`;
+    } else if(tm.running){
+      html+=`<button class="task-timer-btn pause" onclick="pauseTaskTimer(${t.id})">⏸</button>`;
+    } else {
+      html+=`<button class="task-timer-btn start" onclick="resumeTaskTimer(${t.id})">▶</button>`;
+    }
+    html+=`<button class="task-timer-btn stop" onclick="stopTaskTimer(${t.id})">⏹</button>`;
+    html+=`</div>`;
+    // 其他操作
+    html+=`<div class="task-meta" style="margin-top:6px">`;
+    html+=`<button class="btn btn-sm" onclick="startPomodoroForTask(${t.id})">🍅 番茄钟</button>`;
     html+=`<button class="btn btn-sm" onclick="addTaskNote(${t.id})">📝 备注</button>`;
-    html+=`<button class="btn btn-sm" onclick="delTask(${t.id})" style="color:var(--danger)">🗑</button></div>`;
+    html+=`<button class="btn btn-sm" onclick="delTask(${t.id})" style="color:var(--danger)">🗑</button>`;
+    html+=`</div>`;
     html+='</div></div>';
   });
   document.getElementById('taskList').innerHTML=html;
@@ -1691,10 +1744,15 @@ function toggleTask(id){
   var t=tasks.find(function(x){return x.id===id;});
   if(t){
     t.done=!t.done;
-    if(t.done && t.subject){
-      var studyTime=DB.get('studyTime',{});
-      studyTime[getToday()]=(studyTime[getToday()]||0)+(t.duration||25);
-      DB.set('studyTime',studyTime);
+    if(t.done){
+      // 如果有��时器在跑，自动停止并记录
+      if(state.taskTimers[id]){stopTaskTimer(id,true);}
+      if(t.subject){
+        var studyTime=DB.get('studyTime',{});
+        var spent=t.spentMin||t.duration||25;
+        studyTime[getToday()]=(studyTime[getToday()]||0)+spent;
+        DB.set('studyTime',studyTime);
+      }
     }
     DB.set('tasks',tasks);
     renderPlan();
@@ -1704,9 +1762,94 @@ function toggleTask(id){
 
 function delTask(id){
   if(!confirm('删除此任务？')) return;
+  // 清理计时器
+  if(state.taskTimers[id]){clearInterval(state.taskTimers[id].timer);delete state.taskTimers[id];}
   var tasks=DB.get('tasks',[]).filter(function(t){return t.id!==id;});
   DB.set('tasks',tasks);
   renderPlan();
+}
+
+// ============ 任务正计时器 ============
+function startTaskTimer(id){
+  // 如果有其他任务在计时，先暂停
+  Object.keys(state.taskTimers).forEach(function(tid){
+    if(state.taskTimers[tid].running && parseInt(tid)!==id){pauseTaskTimer(parseInt(tid));}
+  });
+  state.taskTimers[id]={running:true,startTs:Date.now(),accumulated:0,timer:null};
+  state.taskTimers[id].timer=setInterval(function(){updateTaskTimerDisplay(id);},1000);
+  renderPlan();
+}
+
+function resumeTaskTimer(id){
+  var tm=state.taskTimers[id];
+  if(!tm) return;
+  // 先暂停其他
+  Object.keys(state.taskTimers).forEach(function(tid){
+    if(state.taskTimers[tid].running && parseInt(tid)!==id){pauseTaskTimer(parseInt(tid));}
+  });
+  tm.running=true;tm.startTs=Date.now();
+  tm.timer=setInterval(function(){updateTaskTimerDisplay(id);},1000);
+  renderPlan();
+}
+
+function pauseTaskTimer(id){
+  var tm=state.taskTimers[id];
+  if(!tm||!tm.running) return;
+  clearInterval(tm.timer);
+  tm.accumulated+=Math.floor((Date.now()-tm.startTs)/1000);
+  tm.running=false;
+  renderPlan();
+}
+
+function stopTaskTimer(id,silent){
+  var tm=state.taskTimers[id];
+  if(!tm){return;}
+  clearInterval(tm.timer);
+  var totalSec=tm.accumulated;
+  if(tm.running){totalSec+=Math.floor((Date.now()-tm.startTs)/1000);}
+  delete state.taskTimers[id];
+  // 记录到任务
+  if(totalSec>0){
+    var tasks=DB.get('tasks',[]);
+    var t=tasks.find(function(x){return x.id===id;});
+    if(t){
+      t.spentMin=(t.spentMin||0)+Math.round(totalSec/60);
+      DB.set('tasks',tasks);
+      if(!silent){
+        alert('本次计时：'+formatSeconds(totalSec)+'\n累计：'+t.spentMin+'分钟');
+      }
+    }
+    // 记入今日学习时长
+    var studyTime=DB.get('studyTime',{});
+    studyTime[getToday()]=(studyTime[getToday()]||0)+Math.round(totalSec/60);
+    DB.set('studyTime',studyTime);
+  }
+  renderPlan();
+  renderHome();
+}
+
+function updateTaskTimerDisplay(id){
+  var el=document.getElementById('tt_'+id);
+  if(!el) return;
+  var tm=state.taskTimers[id];
+  if(!tm) return;
+  var sec=tm.accumulated;
+  if(tm.running){sec+=Math.floor((Date.now()-tm.startTs)/1000);}
+  el.textContent=formatSeconds(sec);
+}
+
+function formatTaskTime(tm){
+  var sec=tm.accumulated;
+  if(tm.running){sec+=Math.floor((Date.now()-tm.startTs)/1000);}
+  return formatSeconds(sec);
+}
+
+function formatSeconds(sec){
+  var h=Math.floor(sec/3600);
+  var m=Math.floor((sec%3600)/60);
+  var s=sec%60;
+  if(h>0){return pad(h)+':'+pad(m)+':'+pad(s);}
+  return pad(m)+':'+pad(s);
 }
 
 function addTaskNote(id){
